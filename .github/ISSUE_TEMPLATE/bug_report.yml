@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in the plugin packaging or skills does not work as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: client
+    attributes:
+      label: AI client
+      options:
+        - Claude Code
+        - Claude (web or desktop)
+        - OpenAI Codex
+        - ChatGPT
+        - Cursor
+        - Gemini CLI
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: skill
+    attributes:
+      label: Skill or tool involved
+      placeholder: e.g. hostaway-core, listReservations
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or error output
+      description: Remove access tokens and personal data before pasting.
+      render: shell

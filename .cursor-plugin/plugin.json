@@ -1,0 +1,16 @@
+{
+  "name": "hostaway",
+  "displayName": "Hostaway MCP",
+  "description": "Hostaway plugin for Cursor with MCP and skills for listings, reservations, calendar and finance.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Hostaway",
+    "url": "https://www.hostaway.com"
+  },
+  "homepage": "https://github.com/Hostaway/ai-toolkit",
+  "repository": "https://github.com/Hostaway/ai-toolkit",
+  "license": "Apache-2.0",
+  "keywords": ["hostaway", "mcp", "vacation-rental", "property-management", "skills"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

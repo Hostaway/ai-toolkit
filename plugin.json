@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hostaway",
+  "version": "0.1.0",
+  "description": "Connect AI agents to your Hostaway account: listings, reservations, calendar and finance, with skills for common property-management workflows.",
+  "author": {
+    "name": "Hostaway",
+    "url": "https://www.hostaway.com"
+  },
+  "homepage": "https://github.com/Hostaway/ai-toolkit",
+  "repository": "https://github.com/Hostaway/ai-toolkit",
+  "license": "Apache-2.0",
+  "keywords": [
+    "hostaway",
+    "mcp",
+    "vacation-rental",
+    "property-management",
+    "listings",
+    "reservations",
+    "finance"
+  ]
+}

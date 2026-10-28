@@ -1,0 +1,11 @@
+# Never commit tokens or signing keys.
+.env
+*.pem
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+
+# Logs
+*.log
