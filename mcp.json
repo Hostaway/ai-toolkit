@@ -3,7 +3,7 @@
   "mcpServers": {
     "hostaway": {
       "type": "streamable-http",
-      "url": "http://127.0.0.1:8000/mcp"
+      "url": "https://mcp.hostaway.com/mcp"
     }
   }
 }

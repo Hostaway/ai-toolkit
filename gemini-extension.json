@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "mcpServers": {
     "hostaway": {
-      "httpUrl": "http://127.0.0.1:8000/mcp",
+      "httpUrl": "https://mcp.hostaway.com/mcp",
       "headers": {
         "Authorization": "Bearer ${HOSTAWAY_MCP_TOKEN}"
       }
