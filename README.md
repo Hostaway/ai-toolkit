@@ -74,8 +74,8 @@ The OpenAI plugin directory takes the Agent Plugins package as a ZIP, uploaded a
 [platform.openai.com/plugins](https://platform.openai.com/plugins). To build it:
 
 ```bash
-scripts/package-openai.sh                # production: mcp.hostaway.com
-scripts/package-openai.sh --env staging  # staging: mcp.staging.hostaway.dev
+scripts/package_openai.py                # production: mcp.hostaway.com
+scripts/package_openai.py --env staging  # staging: mcp.staging.hostaway.dev
 ```
 
 Upload the staging ZIP as a separate plugin: it gets its own callback URL and domain
