@@ -83,10 +83,8 @@ verification challenge, and the `chatgpt` client on the staging Hydra
 (`hydra-auth.hostaway.eu`).
 
 The script writes `dist/hostaway-<version>-openai.zip`, with `plugin.json`, `mcp.json`,
-`skills/` and `LICENSE` at the root of the ZIP. It packages only committed files; pass
-`--allow-dirty` to include local changes. Before it builds the ZIP, it checks that every
-manifest has the same version and MCP endpoint, and that each skill has a `name` and
-`description`.
+`skills/` and `LICENSE` at the root of the ZIP. It packages only files tracked by git,
+and checks that `mcp.json` has a single HTTPS streamable-http server with no headers.
 
 In the ZIP's `mcp.json`, the script adds the OAuth client that ChatGPT uses with
 Hostaway's authorization server: the pre-registered public client `chatgpt`, with PKCE
