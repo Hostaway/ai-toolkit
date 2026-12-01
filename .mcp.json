@@ -3,8 +3,9 @@
     "hostaway": {
       "type": "http",
       "url": "https://mcp.hostaway.com/mcp",
-      "headers": {
-        "Authorization": "Bearer ${HOSTAWAY_MCP_TOKEN}"
+      "oauth": {
+        "clientId": "claude-code",
+        "callbackPort": 19876
       }
     }
   }

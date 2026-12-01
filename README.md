@@ -68,18 +68,49 @@ Both `mcp.json` and `.mcp.json` are intentional. Agent Plugins requires the root
 
 See [`skills/README.md`](skills/README.md) for the available skills.
 
+### Packaging for ChatGPT and Codex
+
+The OpenAI plugin directory takes the Agent Plugins package as a ZIP, uploaded at
+[platform.openai.com/plugins](https://platform.openai.com/plugins). To build it:
+
+```bash
+scripts/package-openai.sh                # production: mcp.hostaway.com
+scripts/package-openai.sh --env staging  # staging: mcp.staging.hostaway.dev
+```
+
+Upload the staging ZIP as a separate plugin: it gets its own callback URL and domain
+verification challenge, and the `chatgpt` client on the staging Hydra
+(`hydra-auth.hostaway.eu`).
+
+The script writes `dist/hostaway-<version>-openai.zip`, with `plugin.json`, `mcp.json`,
+`skills/` and `LICENSE` at the root of the ZIP. It packages only committed files; pass
+`--allow-dirty` to include local changes. Before it builds the ZIP, it checks that every
+manifest has the same version and MCP endpoint, and that each skill has a `name` and
+`description`.
+
+In the ZIP's `mcp.json`, the script adds the OAuth client that ChatGPT uses with
+Hostaway's authorization server: the pre-registered public client `chatgpt`, with PKCE
+and no client secret (`extensions["com.openai"].auth`, see
+[OpenAI: Configure MCP authentication](https://developers.openai.com/plugins/build/plugins#configure-mcp-authentication)).
+The repository's `mcp.json` leaves this setting out, because the Agent Plugins schema
+does not allow `extensions` on a server. Authorization and token endpoints and scopes
+come from OAuth discovery, starting at
+`https://mcp.hostaway.com/.well-known/oauth-protected-resource`.
+
 ---
 
 ## Development setup
 
-For now, every manifest points at a locally running Hostaway MCP server at
-`http://127.0.0.1:8000/mcp`. Until OAuth sign-in is available, the Claude Code and
-Gemini configurations send a Hostaway access token from the `HOSTAWAY_MCP_TOKEN`
-environment variable.
+Every manifest points at `https://mcp.hostaway.com/mcp`, which accepts only OAuth tokens
+from Hostaway's authorization server (`hydra-auth.hostaway.com`).
+
+Claude Code signs in with the pre-registered public client `claude-code` and the
+callback `http://localhost:19876/callback` (see [`.mcp.json`](.mcp.json)). Run `/mcp`
+in Claude Code to sign in.
+
+The Cursor and Gemini configurations do not have an OAuth client yet.
 
 ```bash
-export HOSTAWAY_MCP_TOKEN=<your Hostaway access token>
-
 # Claude Code: load this repository as a plugin
 claude --plugin-dir .
 

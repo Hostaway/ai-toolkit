@@ -9,3 +9,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Build output (scripts/package-openai.sh)
+dist/
