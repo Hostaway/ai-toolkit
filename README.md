@@ -64,7 +64,8 @@ This repository publishes the same MCP server and skills in several package form
 | Cursor plugin | [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json) | [`.mcp.json`](.mcp.json) and [`skills/`](skills/) |
 | Gemini extension | [`gemini-extension.json`](gemini-extension.json) | MCP server configuration embedded in the manifest |
 
-Both `mcp.json` and `.mcp.json` are intentional. Agent Plugins requires the root `mcp.json` filename and its portable transport vocabulary (`streamable-http`). Claude Code and Cursor read `.mcp.json` with their own vocabulary (`http`). When you change the endpoint, update both files and `gemini-extension.json`.
+Both `mcp.json` and `.mcp.json` are intentional. Agent Plugins requires the root `mcp.json` filename and its portable transport vocabulary (`streamable-http`). Claude Code and Cursor read `.mcp.json` with their own vocabulary (`http`). When you change the endpoint, update both files and `gemini-extension.json`. The OpenAI
+OAuth client is in neither file: see [Packaging for ChatGPT and Codex](#packaging-for-chatgpt-and-codex).
 
 See [`skills/README.md`](skills/README.md) for the available skills.
 
@@ -85,14 +86,36 @@ verification challenge, and the `chatgpt` client on the staging Hydra
 The script writes `dist/hostaway-<version>-openai.zip`, with `plugin.json`, `mcp.json`,
 `skills/` and `LICENSE` at the root of the ZIP. It packages only files tracked by git,
 and checks that `mcp.json` has a single HTTPS streamable-http server with no headers.
+The Claude Code and Cursor configuration (`.mcp.json`, `.claude-plugin/`,
+`.cursor-plugin/`) is not in the ZIP.
 
-In the ZIP's `mcp.json`, the script adds the OAuth client that ChatGPT uses with
-Hostaway's authorization server: the pre-registered public client `chatgpt`, with PKCE
-and no client secret (`extensions["com.openai"].auth`, see
-[OpenAI: Configure MCP authentication](https://developers.openai.com/plugins/build/plugins#configure-mcp-authentication)).
-The repository's `mcp.json` leaves this setting out, because the Agent Plugins schema
-does not allow `extensions` on a server. Authorization and token endpoints and scopes
-come from OAuth discovery, starting at
+**The OAuth client is added at build time.** The ZIP's `mcp.json` is the repository's
+`mcp.json` with one block added to the server: the OAuth client that ChatGPT uses with
+Hostaway's authorization server. That client is `chatgpt`, a pre-registered public
+client with PKCE and no client secret (see
+[OpenAI: Configure MCP authentication](https://developers.openai.com/plugins/build/plugins#configure-mcp-authentication)):
+
+```json
+"extensions": {
+  "com.openai": {
+    "auth": {
+      "type": "oauth",
+      "client": { "mode": "provided", "clientId": "chatgpt", "tokenEndpointAuthMethod": "none" }
+    }
+  }
+}
+```
+
+Do not add this block to the repository's `mcp.json`. The script adds it to the ZIP's copy
+only, for two reasons:
+
+* The Agent Plugins schema does not allow `extensions` on a server, so the repository's
+  file stays valid for other Agent Plugins clients.
+* The `chatgpt` client accepts only ChatGPT's callback URL, so other clients that read
+  the repository cannot use it.
+
+To change the client, edit `OPENAI_AUTH` in [`scripts/package_openai.py`](scripts/package_openai.py).
+Authorization and token endpoints and scopes come from OAuth discovery, starting at
 `https://mcp.hostaway.com/.well-known/oauth-protected-resource`.
 
 ---
