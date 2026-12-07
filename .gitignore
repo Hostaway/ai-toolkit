@@ -10,5 +10,8 @@ Thumbs.db
 # Logs
 *.log
 
-# Build output (scripts/package_openai.py)
+# Build output (scripts/build.py openai)
 dist/
+
+# Python
+__pycache__/

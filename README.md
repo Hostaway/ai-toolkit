@@ -13,9 +13,8 @@
 ---
 
 > [!IMPORTANT]
-> **This project is in development and is not yet publicly available.** This repository
-> is a placeholder for the plugin packaging and skills. The public endpoint, sign-in
-> and install links will be added here when they are ready.
+> **This project is in development and is not yet publicly available.** The install
+> links for each AI tool will be added here when they are ready.
 
 The **Hostaway MCP Server** connects MCP-compatible AI tools, such as Claude, ChatGPT,
 Codex, Cursor and Gemini, to your Hostaway account. Once connected, you can ask your AI
@@ -30,12 +29,37 @@ With the Hostaway MCP Server, you will be able to:
 
 ## Contents
 
+* [Supported AI tools](#supported-ai-tools)
 * [Supported tools](#supported-tools)
-* [Plugin packaging and compatibility](#plugin-packaging-and-compatibility)
-* [Development setup](#development-setup)
+* [Skills](#skills)
 * [Roadmap](#roadmap)
 * [Security](#security)
 * [Support and feedback](#support-and-feedback)
+* [Contributing](#contributing)
+
+---
+
+## Supported AI tools
+
+You sign in with your Hostaway account. Every request runs with your Hostaway
+permissions, so the AI tool sees only what you can see in Hostaway.
+
+| AI tool | How to connect | Status |
+| --- | --- | --- |
+| ChatGPT and Codex | Hostaway plugin in the OpenAI plugin directory | Coming soon |
+| Claude (web, desktop and mobile) | Hostaway connector in the Claude Connectors Directory | Coming soon |
+| Claude Code | Plugin from this repository, see below | Available for testing |
+| Cursor | Plugin from this repository | No sign-in yet |
+| Gemini CLI | Extension from this repository | No sign-in yet |
+
+### Claude Code
+
+```bash
+claude plugin marketplace add Hostaway/ai-toolkit
+claude plugin install hostaway@hostaway
+```
+
+Then run `/mcp` in Claude Code and sign in with your Hostaway account.
 
 ---
 
@@ -49,104 +73,22 @@ All tools are **read-only**. Tool names and parameters may change while the serv
 | **Reservations and calendar** | `listReservations` · `getCalendar` |
 | **Finance** | `getListingFinancials` · `listReservationFinancials` · `getOccupancy` · `listFinanceFormulas` · `listOwnerStatements` · `listExpenses` |
 
-Every tool runs with the signed-in user's Hostaway permissions.
-
 ---
 
-## Plugin packaging and compatibility
+## Skills
 
-This repository publishes the same MCP server and skills in several package formats, so each client can use its own discovery and install flow:
-
-| Format | Manifest and configuration | Shared components |
-| --- | --- | --- |
-| [Agent Plugins v1](https://agent-plugins.org/) (OpenAI Codex, ChatGPT, Kiro) | [`plugin.json`](plugin.json) and [`mcp.json`](mcp.json) | [`skills/`](skills/) |
-| Claude Code plugin | [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) and [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | [`.mcp.json`](.mcp.json) and [`skills/`](skills/) |
-| Cursor plugin | [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json) | [`.mcp.json`](.mcp.json) and [`skills/`](skills/) |
-| Gemini extension | [`gemini-extension.json`](gemini-extension.json) | MCP server configuration embedded in the manifest |
-
-Both `mcp.json` and `.mcp.json` are intentional. Agent Plugins requires the root `mcp.json` filename and its portable transport vocabulary (`streamable-http`). Claude Code and Cursor read `.mcp.json` with their own vocabulary (`http`). When you change the endpoint, update both files and `gemini-extension.json`. The OpenAI
-OAuth client is in neither file: see [Packaging for ChatGPT and Codex](#packaging-for-chatgpt-and-codex).
-
-See [`skills/README.md`](skills/README.md) for the available skills.
-
-### Packaging for ChatGPT and Codex
-
-The OpenAI plugin directory takes the Agent Plugins package as a ZIP, uploaded at
-[platform.openai.com/plugins](https://platform.openai.com/plugins). To build it:
-
-```bash
-scripts/package_openai.py                # production: mcp.hostaway.com
-scripts/package_openai.py --env staging  # staging: mcp.staging.hostaway.dev
-```
-
-Upload the staging ZIP as a separate plugin: it gets its own callback URL and domain
-verification challenge, and the `chatgpt` client on the staging Hydra
-(`hydra-auth.hostaway.eu`).
-
-The script writes `dist/hostaway-<version>-openai.zip`, with `plugin.json`, `mcp.json`,
-`skills/` and `LICENSE` at the root of the ZIP. It packages only files tracked by git,
-and checks that `mcp.json` has a single HTTPS streamable-http server with no headers.
-The Claude Code and Cursor configuration (`.mcp.json`, `.claude-plugin/`,
-`.cursor-plugin/`) is not in the ZIP.
-
-**The OAuth client is added at build time.** The ZIP's `mcp.json` is the repository's
-`mcp.json` with one block added to the server: the OAuth client that ChatGPT uses with
-Hostaway's authorization server. That client is `chatgpt`, a pre-registered public
-client with PKCE and no client secret (see
-[OpenAI: Configure MCP authentication](https://developers.openai.com/plugins/build/plugins#configure-mcp-authentication)):
-
-```json
-"extensions": {
-  "com.openai": {
-    "auth": {
-      "type": "oauth",
-      "client": { "mode": "provided", "clientId": "chatgpt", "tokenEndpointAuthMethod": "none" }
-    }
-  }
-}
-```
-
-Do not add this block to the repository's `mcp.json`. The script adds it to the ZIP's copy
-only, for two reasons:
-
-* The Agent Plugins schema does not allow `extensions` on a server, so the repository's
-  file stays valid for other Agent Plugins clients.
-* The `chatgpt` client accepts only ChatGPT's callback URL, so other clients that read
-  the repository cannot use it.
-
-To change the client, edit `OPENAI_AUTH` in [`scripts/package_openai.py`](scripts/package_openai.py).
-Authorization and token endpoints and scopes come from OAuth discovery, starting at
-`https://mcp.hostaway.com/.well-known/oauth-protected-resource`.
-
----
-
-## Development setup
-
-Every manifest points at `https://mcp.hostaway.com/mcp`, which accepts only OAuth tokens
-from Hostaway's authorization server (`hydra-auth.hostaway.com`).
-
-Claude Code signs in with the pre-registered public client `claude-code` and the
-callback `http://localhost:19876/callback` (see [`.mcp.json`](.mcp.json)). Run `/mcp`
-in Claude Code to sign in.
-
-The Cursor and Gemini configurations do not have an OAuth client yet.
-
-```bash
-# Claude Code: load this repository as a plugin
-claude --plugin-dir .
-
-# or add it through the marketplace
-claude plugin marketplace add ./
-claude plugin install hostaway@hostaway
-```
+Skills teach your AI tool how to use the Hostaway tools well, for example to look up a
+listing's id before asking for its reservations. They are installed with the plugin
+in ChatGPT, Codex, Claude Code and Cursor. See [`skills/README.md`](skills/README.md)
+for the list.
 
 ---
 
 ## Roadmap
 
-* Public, Hostaway-hosted MCP endpoint
-* OAuth 2.1 sign-in in place of the access token
-* One-click install for Claude, ChatGPT, Cursor and VS Code
+* Listings in the ChatGPT and Claude directories
+* The connector switched on for every Hostaway account
+* Sign-in for Cursor and Gemini
 * More skills: reservations, finance, guest inbox and guest feedback
 * MCP Registry listing (`server.json`)
 
@@ -156,7 +98,7 @@ claude plugin install hostaway@hostaway
 
 MCP lets AI agents act with your account's permissions. Any MCP client or server you enable can cause an agent to take actions for you. Large language models are vulnerable to [prompt injection](https://owasp.org/www-community/attacks/PromptInjection) and related attacks, such as tool poisoning, which can instruct an agent to expose data.
 
-To reduce risk, use only trusted MCP clients and servers, review which tools and data each agent can access, and keep your access token private.
+To reduce risk, use only trusted MCP clients and servers, and review which tools and data each agent can access.
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
@@ -164,7 +106,15 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Support and feedback
 
-Use [GitHub issues](https://github.com/Hostaway/ai-toolkit/issues) to report a bug in the plugin packaging or skills, or to suggest an improvement. For questions about your Hostaway account, contact Hostaway support.
+For questions about your Hostaway account, contact
+[Hostaway support](https://support.hostaway.com/hc/en-us/requests/new). Use
+[GitHub issues](https://github.com/Hostaway/ai-toolkit/issues) to report a bug in the
+plugin or skills, or to suggest an improvement.
+
+## Contributing
+
+To change the plugin, add a skill or publish a new version, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
