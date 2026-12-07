@@ -41,7 +41,7 @@ links:
 
 # Square PNG, 512 to 2048 px, under 2 MB, path relative to the repository root.
 # Used as the Claude Code icon and as the OpenAI logo and composer icon.
-icon:                         # TODO: e.g. ./assets/icon.png
+icon: ./assets/hostaway-logo-2048.png
 
 mcp:
   server: hostaway            # server name in every MCP configuration
