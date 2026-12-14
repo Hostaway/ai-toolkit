@@ -13,9 +13,8 @@
 ---
 
 > [!IMPORTANT]
-> **This project is in development and is not yet publicly available.** This repository
-> is a placeholder for the plugin packaging and skills. The public endpoint, sign-in
-> and install links will be added here when they are ready.
+> **This project is in development and is not yet publicly available.** The install
+> links for each AI tool will be added here when they are ready.
 
 The **Hostaway MCP Server** connects MCP-compatible AI tools, such as Claude, ChatGPT,
 Codex, Cursor and Gemini, to your Hostaway account. Once connected, you can ask your AI
@@ -30,12 +29,37 @@ With the Hostaway MCP Server, you will be able to:
 
 ## Contents
 
+* [Supported AI tools](#supported-ai-tools)
 * [Supported tools](#supported-tools)
-* [Plugin packaging and compatibility](#plugin-packaging-and-compatibility)
-* [Development setup](#development-setup)
+* [Skills](#skills)
 * [Roadmap](#roadmap)
 * [Security](#security)
 * [Support and feedback](#support-and-feedback)
+* [Contributing](#contributing)
+
+---
+
+## Supported AI tools
+
+You sign in with your Hostaway account. Every request runs with your Hostaway
+permissions, so the AI tool sees only what you can see in Hostaway.
+
+| AI tool | How to connect | Status |
+| --- | --- | --- |
+| ChatGPT and Codex | Hostaway plugin in the OpenAI plugin directory | Coming soon |
+| Claude (web, desktop and mobile) | Hostaway connector in the Claude Connectors Directory | Coming soon |
+| Claude Code | Plugin from this repository, see below | Available for testing |
+| Cursor | Plugin from this repository | No sign-in yet |
+| Gemini CLI | Extension from this repository | No sign-in yet |
+
+### Claude Code
+
+```bash
+claude plugin marketplace add Hostaway/ai-toolkit
+claude plugin install hostaway@hostaway
+```
+
+Then run `/mcp` in Claude Code and sign in with your Hostaway account.
 
 ---
 
@@ -49,52 +73,22 @@ All tools are **read-only**. Tool names and parameters may change while the serv
 | **Reservations and calendar** | `listReservations` · `getCalendar` |
 | **Finance** | `getListingFinancials` · `listReservationFinancials` · `getOccupancy` · `listFinanceFormulas` · `listOwnerStatements` · `listExpenses` |
 
-Every tool runs with the signed-in user's Hostaway permissions.
-
 ---
 
-## Plugin packaging and compatibility
+## Skills
 
-This repository publishes the same MCP server and skills in several package formats, so each client can use its own discovery and install flow:
-
-| Format | Manifest and configuration | Shared components |
-| --- | --- | --- |
-| [Agent Plugins v1](https://agent-plugins.org/) (OpenAI Codex, ChatGPT, Kiro) | [`plugin.json`](plugin.json) and [`mcp.json`](mcp.json) | [`skills/`](skills/) |
-| Claude Code plugin | [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) and [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | [`.mcp.json`](.mcp.json) and [`skills/`](skills/) |
-| Cursor plugin | [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json) | [`.mcp.json`](.mcp.json) and [`skills/`](skills/) |
-| Gemini extension | [`gemini-extension.json`](gemini-extension.json) | MCP server configuration embedded in the manifest |
-
-Both `mcp.json` and `.mcp.json` are intentional. Agent Plugins requires the root `mcp.json` filename and its portable transport vocabulary (`streamable-http`). Claude Code and Cursor read `.mcp.json` with their own vocabulary (`http`). When you change the endpoint, update both files and `gemini-extension.json`.
-
-See [`skills/README.md`](skills/README.md) for the available skills.
-
----
-
-## Development setup
-
-For now, every manifest points at a locally running Hostaway MCP server at
-`http://127.0.0.1:8000/mcp`. Until OAuth sign-in is available, the Claude Code and
-Gemini configurations send a Hostaway access token from the `HOSTAWAY_MCP_TOKEN`
-environment variable.
-
-```bash
-export HOSTAWAY_MCP_TOKEN=<your Hostaway access token>
-
-# Claude Code: load this repository as a plugin
-claude --plugin-dir .
-
-# or add it through the marketplace
-claude plugin marketplace add ./
-claude plugin install hostaway@hostaway
-```
+Skills teach your AI tool how to use the Hostaway tools well, for example to look up a
+listing's id before asking for its reservations. They are installed with the plugin
+in ChatGPT, Codex, Claude Code and Cursor. See [`skills/README.md`](skills/README.md)
+for the list.
 
 ---
 
 ## Roadmap
 
-* Public, Hostaway-hosted MCP endpoint
-* OAuth 2.1 sign-in in place of the access token
-* One-click install for Claude, ChatGPT, Cursor and VS Code
+* Listings in the ChatGPT and Claude directories
+* The connector switched on for every Hostaway account
+* Sign-in for Cursor and Gemini
 * More skills: reservations, finance, guest inbox and guest feedback
 * MCP Registry listing (`server.json`)
 
@@ -104,7 +98,7 @@ claude plugin install hostaway@hostaway
 
 MCP lets AI agents act with your account's permissions. Any MCP client or server you enable can cause an agent to take actions for you. Large language models are vulnerable to [prompt injection](https://owasp.org/www-community/attacks/PromptInjection) and related attacks, such as tool poisoning, which can instruct an agent to expose data.
 
-To reduce risk, use only trusted MCP clients and servers, review which tools and data each agent can access, and keep your access token private.
+To reduce risk, use only trusted MCP clients and servers, and review which tools and data each agent can access.
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
@@ -112,7 +106,15 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Support and feedback
 
-Use [GitHub issues](https://github.com/Hostaway/ai-toolkit/issues) to report a bug in the plugin packaging or skills, or to suggest an improvement. For questions about your Hostaway account, contact Hostaway support.
+For questions about your Hostaway account, contact
+[Hostaway support](https://support.hostaway.com/hc/en-us/requests/new). Use
+[GitHub issues](https://github.com/Hostaway/ai-toolkit/issues) to report a bug in the
+plugin or skills, or to suggest an improvement.
+
+## Contributing
+
+To change the plugin, add a skill or publish a new version, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

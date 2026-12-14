@@ -1,0 +1,397 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pyyaml>=6"]
+# ///
+"""Generate the plugin manifests from metadata/plugin.yaml and build the OpenAI ZIP.
+
+  scripts/build.py manifests             write every manifest
+  scripts/build.py check                 fail if a manifest differs from metadata/plugin.yaml
+  scripts/build.py openai                build dist/<name>-<version>-openai.zip
+  scripts/build.py claude-ai             print the Claude Connectors Directory listing
+
+The OpenAI ZIP gets extensions["com.openai"] in plugin.json (listing and review)
+and in mcp.json (OAuth client). The Agent Plugins schema does not allow
+`extensions` on an MCP server, so those blocks stay out of the repository files.
+https://developers.openai.com/plugins/deploy/submission#manifest-fields
+"""
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import textwrap
+import zipfile
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+METADATA = ROOT / "metadata" / "plugin.yaml"
+AGENT_PLUGINS = "https://agent-plugins.org/schemas/1.0.0"
+
+# Category titles accepted by the OpenAI dashboard.
+OPENAI_CATEGORIES = {
+    "Productivity", "Creativity", "Developer Tools", "Business & Operations",
+    "Data & Analytics", "Communication", "Education & Research", "Security",
+    "Finance", "Healthcare", "Travel", "Entertainment", "Other",
+}
+
+
+# --- Manifests -------------------------------------------------------------
+
+def drop_empty(d):
+    return {k: v for k, v in d.items() if v not in (None, "", [], {})}
+
+
+def render(m):
+    """Return {path: manifest} for every manifest committed in the repository."""
+    mcp, links, claude = m["mcp"], m.get("links") or {}, m["clients"]["claude_code"]
+    identity = {"name": m["name"], "version": m["version"], "description": m["description"]}
+    publisher = {
+        "author": m["author"],
+        "homepage": m["homepage"],
+        "repository": m["repository"],
+        "license": m["license"],
+    }
+    return {
+        # Agent Plugins: OpenAI Codex, ChatGPT, Kiro.
+        "plugin.json": {
+            "$schema": f"{AGENT_PLUGINS}/plugin.schema.json",
+            **identity, **publisher,
+            "keywords": m["keywords"],
+        },
+        "mcp.json": {
+            "$schema": f"{AGENT_PLUGINS}/mcp.schema.json",
+            "mcpServers": {mcp["server"]: {"type": "streamable-http", "url": mcp["url"]}},
+        },
+        # Claude Code and Cursor.
+        ".mcp.json": {
+            "mcpServers": {
+                mcp["server"]: {
+                    "type": "http",
+                    "url": mcp["url"],
+                    "oauth": {
+                        "clientId": claude["oauth_client_id"],
+                        "callbackPort": claude["oauth_callback_port"],
+                    },
+                }
+            }
+        },
+        ".claude-plugin/plugin.json": drop_empty({
+            "name": m["name"],
+            "displayName": m["display_name"],
+            "version": m["version"],
+            "description": m["description"],
+            **publisher,
+            "keywords": m["keywords"],
+            "icon": m.get("icon"),
+            "supportUrl": links.get("support"),
+            "privacyPolicyUrl": links.get("privacy_policy"),
+            "termsOfServiceUrl": links.get("terms_of_service"),
+            "mcpServers": "./.mcp.json",
+            "skills": "./skills/",
+        }),
+        ".claude-plugin/marketplace.json": {
+            "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+            "name": m["name"],
+            "description": claude["marketplace"]["description"],
+            "owner": {"name": m["author"]["name"]},
+            "plugins": [{
+                "name": m["name"],
+                "displayName": m["display_name"],
+                "description": m["description"],
+                "version": m["version"],
+                "author": {"name": m["author"]["name"]},
+                "source": "./",
+                "category": claude["marketplace"]["category"],
+                "homepage": m["homepage"],
+            }],
+        },
+        ".cursor-plugin/plugin.json": {
+            "name": m["name"],
+            "displayName": m["display_name"],
+            "description": m["description"],
+            "version": m["version"],
+            **publisher,
+            "keywords": m["keywords"],
+            "skills": "./skills/",
+            "mcpServers": "./.mcp.json",
+        },
+        "gemini-extension.json": {
+            "name": m["name"],
+            "version": m["version"],
+            "mcpServers": {
+                mcp["server"]: {
+                    "httpUrl": mcp["url"],
+                    "headers": {"Authorization": f"Bearer ${{{m['clients']['gemini']['token_env']}}}"},
+                }
+            },
+        },
+    }
+
+
+def dump(manifest):
+    return json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
+
+
+# --- OpenAI ZIP --------------------------------------------------------------
+
+def render_openai(m):
+    """Return (plugin.json, mcp.json) for the OpenAI ZIP."""
+    manifests = render(m)
+    o, links = m["clients"]["openai"], m.get("links") or {}
+    listing = o["listing"]
+    plugin = manifests["plugin.json"]
+    plugin["extensions"] = {"com.openai": drop_empty({
+        "interface": drop_empty({
+            "displayName": m["display_name"],
+            "shortDescription": listing["short_description"],
+            "longDescription": listing["long_description"],
+            "developerName": listing["developer_name"],
+            "category": listing["category"],
+            "websiteURL": links.get("website"),
+            "supportURL": links.get("support"),
+            "privacyPolicyURL": links.get("privacy_policy"),
+            "termsOfServiceURL": links.get("terms_of_service"),
+            "logo": m.get("icon"),
+            "composerIcon": m.get("icon"),
+        }),
+        "review": o.get("review"),
+    })}
+
+    mcp = manifests["mcp.json"]
+    server = mcp["mcpServers"][m["mcp"]["server"]]
+    # Public client: PKCE, no secret. Endpoints and scopes come from OAuth discovery.
+    server["extensions"] = {"com.openai": {"auth": {
+        "type": "oauth",
+        "client": {"mode": "provided", "clientId": o["oauth_client_id"],
+                   "tokenEndpointAuthMethod": "none"},
+    }}}
+    return plugin, mcp
+
+
+def build_openai(m):
+    plugin, mcp = render_openai(m)
+    paths = ["plugin.json", "mcp.json", "skills", "LICENSE"]
+    if m.get("icon"):
+        paths.append(m["icon"])
+    # Tracked files only; files directly under skills/ (README.md) are not skills.
+    files = subprocess.run(
+        ["git", "ls-files", "--", *paths], cwd=ROOT, check=True, capture_output=True, text=True
+    ).stdout.split()
+    files = [f for f in files if not (f.startswith("skills/") and f.count("/") == 1)]
+    if m.get("icon") and m["icon"].removeprefix("./") not in files:
+        sys.exit(f"error: icon {m['icon']} is not committed")
+
+    zip_path = ROOT / "dist" / f"{m['name']}-{m['version']}-openai.zip"
+    zip_path.parent.mkdir(exist_ok=True)
+    generated = {"plugin.json": plugin, "mcp.json": mcp}
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for f in files:
+            if f in generated:
+                archive.writestr(f, dump(generated[f]))
+            else:
+                archive.write(ROOT / f, f)
+    print(f"Built {zip_path.relative_to(ROOT)}: {', '.join(files)}")
+
+
+# --- Claude Connectors Directory -------------------------------------------------
+
+def print_claude_ai(m):
+    """Print the values to enter at claude.ai/directory/manage, step by step."""
+    c, links = m["clients"]["claude_ai"], m.get("links") or {}
+    listing = c["listing"]
+
+    def field(label, value, limit=None):
+        if value in (None, "", []):
+            print(f"  {label}: (not set)")
+            return
+        if isinstance(value, bool):
+            value = "Yes" if value else "No"
+        if isinstance(value, list):
+            value = "\n".join(f"- {v}" for v in value)
+        count = f" ({len(value)}/{limit})" if limit else ""
+        if "\n" in value or len(value) > 80:
+            print(f"  {label}{count}:")
+            print(textwrap.indent(value, "    "))
+        else:
+            print(f"  {label}{count}: {value}")
+
+    print("Claude Connectors Directory: https://claude.ai/directory/manage")
+    print("\n1. Connection")
+    field("Server URL", m["mcp"]["url"])
+    print("\n2. Tools")
+    print("  Synced from the server: every tool needs a title and readOnlyHint or destructiveHint.")
+    print("\n3. Listing")
+    field("Server name", m["display_name"], 100)
+    field("One-liner", listing["one_liner"], 200)
+    field("Description", listing["description"], 2000)
+    field("Categories", listing["categories"])
+    field("Documentation URL", links.get("documentation"))
+    field("Privacy policy URL", links.get("privacy_policy"))
+    field("Support contact", links.get("support"))
+    field("Icon", m.get("icon"))
+    field("URL slug (permanent)", listing["slug"])
+    print("\n4. Use cases")
+    field("Primary use cases", c["use_cases"])
+    field("Prerequisites", c["prerequisites"])
+    field("Reads or writes data", c["data_access"])
+    print("\n5. Company")
+    field("Company name", m["author"]["name"])
+    field("Website", links.get("website"))
+    field("Primary contact", c["company"]["contact"])
+    print("\n6. Authentication")
+    field("OAuth client ID", c["oauth_client_id"])
+    print("  OAuth client secret: enter it in the portal; it is never stored in this repository.")
+    print("  Redirect URI to register on Hydra: https://claude.ai/api/mcp/auth_callback")
+    print("\n7. Data handling")
+    field("Underlying API", c["data_handling"]["api"])
+    field("Personal health data", c["data_handling"]["personal_health_data"])
+    field("Sponsored content", c["data_handling"]["sponsored_content"])
+
+
+def claude_ai_warnings(m):
+    """Fields the Claude directory listing requires but metadata/plugin.yaml leaves empty."""
+    c, links = m["clients"]["claude_ai"], m.get("links") or {}
+    for key in ("documentation", "privacy_policy", "support"):
+        if not links.get(key):
+            yield f"links.{key} is empty: the Claude directory requires it"
+    if not m.get("icon"):
+        yield "icon is empty: the Claude directory requires it"
+    if not c["listing"]["categories"]:
+        yield "clients.claude_ai.listing.categories is empty: choose 1 to 5"
+    if not c["company"]["contact"]:
+        yield "clients.claude_ai.company.contact is empty: the portal asks for a primary contact"
+
+
+# --- Validation ----------------------------------------------------------------
+
+def png_size(path):
+    head = path.read_bytes()[:24]
+    if head[:8] != b"\x89PNG\r\n\x1a\n" or head[12:16] != b"IHDR":
+        return None
+    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
+
+def errors(m):
+    """Problems that make a manifest invalid. Each yields a message."""
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", m["name"]) or len(m["name"]) > 64:
+        yield "name: use lowercase letters, digits and single hyphens, at most 64 characters"
+    if not isinstance(m["version"], str) or not re.fullmatch(r"\d+\.\d+\.\d+", m["version"]):
+        yield 'version: use a quoted semantic version, such as "1.0.0"'
+    if len(m["display_name"]) > 30:
+        yield "display_name: at most 30 characters"
+
+    links = m.get("links") or {}
+    urls = {
+        "author.url": m["author"].get("url"), "homepage": m["homepage"],
+        "repository": m["repository"], "mcp.url": m["mcp"]["url"],
+        **{f"links.{k}": v for k, v in links.items()},
+    }
+    for key, url in urls.items():
+        if url and not url.startswith("https://"):
+            yield f"{key}: must be an HTTPS URL"
+
+    if icon := m.get("icon"):
+        path = ROOT / icon
+        if not icon.startswith("./"):
+            yield "icon: use a path that starts with ./"
+        elif not path.is_file():
+            yield f"icon: {icon} does not exist"
+        elif (size := png_size(path)) is None:
+            yield "icon: must be a PNG"
+        elif size[0] != size[1] or not 512 <= size[0] <= 2048:
+            yield f"icon: must be square, 512 to 2048 px (is {size[0]}x{size[1]})"
+        elif path.stat().st_size >= 2 * 1024 * 1024:
+            yield "icon: must be under 2 MB"
+
+    listing = m["clients"]["openai"]["listing"]
+    short = listing["short_description"]
+    if len(short) > 30 or "\n" in short:
+        yield f"clients.openai.listing.short_description: one line, at most 30 characters (is {len(short)})"
+    if len(listing["long_description"]) > 4000:
+        yield "clients.openai.listing.long_description: at most 4000 characters"
+    if len(listing["developer_name"]) > 80:
+        yield "clients.openai.listing.developer_name: at most 80 characters"
+    if listing["category"] not in OPENAI_CATEGORIES:
+        yield f"clients.openai.listing.category: one of {', '.join(sorted(OPENAI_CATEGORIES))}"
+    if len(m["keywords"]) > 25:
+        yield "keywords: at most 25"
+
+    claude_ai = m["clients"]["claude_ai"]["listing"]
+    if len(claude_ai["one_liner"]) > 200:
+        yield "clients.claude_ai.listing.one_liner: at most 200 characters"
+    if len(claude_ai["description"]) > 2000:
+        yield "clients.claude_ai.listing.description: at most 2000 characters"
+    if len(claude_ai["categories"]) > 5:
+        yield "clients.claude_ai.listing.categories: at most 5"
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", claude_ai["slug"]):
+        yield "clients.claude_ai.listing.slug: use lowercase letters, digits and single hyphens"
+
+
+def openai_warnings(m):
+    """Fields the OpenAI review requires but a package upload accepts without."""
+    links = m.get("links") or {}
+    for key in ("website", "support", "privacy_policy", "terms_of_service"):
+        if not links.get(key):
+            yield f"links.{key} is empty: OpenAI review requires it"
+    if not m.get("icon"):
+        yield "icon is empty: OpenAI review requires an app icon"
+    review = m["clients"]["openai"].get("review") or {}
+    cases = review.get("test_cases") or {}
+    if len(cases.get("positive") or []) != 5 or len(cases.get("negative") or []) != 3:
+        yield "clients.openai.review.test_cases: initial review needs 5 positive and 3 negative cases"
+    if not review.get("demo_recording_url"):
+        yield "clients.openai.review.demo_recording_url is empty: OpenAI review requires it"
+
+
+# --- CLI -------------------------------------------------------------------------
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("manifests", help="write every manifest")
+    commands.add_parser("check", help="fail if a manifest is out of date")
+    commands.add_parser("openai", help="build the OpenAI ZIP")
+    commands.add_parser("claude-ai", help="print the Claude Connectors Directory listing")
+    args = parser.parse_args()
+
+    m = yaml.safe_load(METADATA.read_text())
+    if problems := list(errors(m)):
+        sys.exit("\n".join(f"error: metadata/plugin.yaml: {p}" for p in problems))
+
+    if args.command == "openai":
+        for w in openai_warnings(m):
+            print(f"warning: {w}", file=sys.stderr)
+        build_openai(m)
+        return
+    if args.command == "claude-ai":
+        print_claude_ai(m)
+        sys.stdout.flush()
+        for w in claude_ai_warnings(m):
+            print(f"warning: {w}", file=sys.stderr)
+        return
+
+    stale = []
+    for path, manifest in render(m).items():
+        target = ROOT / path
+        text = dump(manifest)
+        if target.exists() and target.read_text() == text:
+            continue
+        if args.command == "check":
+            stale.append(path)
+        else:
+            target.parent.mkdir(exist_ok=True)
+            target.write_text(text)
+            print(f"wrote {path}")
+    if stale:
+        sys.exit(
+            "error: out of date with metadata/plugin.yaml: " + ", ".join(stale)
+            + "\nRun scripts/build.py manifests and commit the result."
+        )
+
+
+if __name__ == "__main__":
+    main()

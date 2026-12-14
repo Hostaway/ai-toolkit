@@ -12,10 +12,13 @@
   "license": "Apache-2.0",
   "keywords": [
     "hostaway",
-    "mcp",
     "vacation-rental",
+    "short-term-rental",
     "property-management",
-    "listings",
-    "reservations"
+    "pms",
+    "reservations",
+    "occupancy",
+    "revenue",
+    "owner-statements"
   ]
 }

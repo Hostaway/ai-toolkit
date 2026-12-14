@@ -1,0 +1,105 @@
+# Source of truth for every plugin manifest in this repository.
+#
+# The JSON manifests (plugin.json, mcp.json, .mcp.json, .claude-plugin/*,
+# .cursor-plugin/plugin.json, gemini-extension.json) are generated from this
+# file. Do not edit them by hand. After a change here, run:
+#
+#   scripts/build.py manifests
+#
+# and commit this file together with the regenerated manifests.
+
+name: hostaway                # stable id: lowercase letters, digits, single hyphens
+display_name: Hostaway        # at most 30 characters (OpenAI listing limit)
+version: "0.1.0"              # keep quoted: YAML would read 1.0 as a number
+description: >-
+  Connect AI agents to your Hostaway account: listings, reservations, calendar
+  and finance, with skills for common property-management workflows.
+author:
+  name: Hostaway
+  url: https://www.hostaway.com
+homepage: https://github.com/Hostaway/ai-toolkit
+repository: https://github.com/Hostaway/ai-toolkit
+license: Apache-2.0
+keywords:                     # search terms for directories, at most 25
+  - hostaway
+  - vacation-rental
+  - short-term-rental
+  - property-management
+  - pms
+  - reservations
+  - occupancy
+  - revenue
+  - owner-statements
+
+# Public pages for directory listings (OpenAI, Claude). HTTPS only.
+links:
+  website: https://www.hostaway.com/
+  privacy_policy: https://www.hostaway.com/privacy-policy/
+  terms_of_service: https://www.hostaway.com/terms/
+  documentation: https://github.com/Hostaway/ai-toolkit#readme   # Claude directory; must be public
+  support: https://support.hostaway.com/hc/en-us/requests/new   # returns 403 to bots: crawlers must be allowed
+
+# Square PNG, 512 to 2048 px, under 2 MB, path relative to the repository root.
+# Used as the Claude Code icon and as the OpenAI logo and composer icon.
+icon: ./assets/hostaway-logo-2048.png
+
+mcp:
+  server: hostaway            # server name in every MCP configuration
+  url: https://mcp.hostaway.com/mcp
+
+# Settings that exist for one client only. Everything above is shared.
+clients:
+  claude_code:
+    oauth_client_id: claude-code      # pre-registered public client on Hydra
+    oauth_callback_port: 19876
+    marketplace:
+      description: Hostaway plugin marketplace for Claude Code
+      category: productivity
+
+  # Claude Connectors Directory (claude.ai, Desktop, mobile). The portal at
+  # claude.ai/directory/manage reads nothing from this repository:
+  # `scripts/build.py claude-ai` prints these values to enter there by hand.
+  claude_ai:
+    oauth_client_id: claude-ai        # client on Hydra; its secret goes in the portal only
+    listing:
+      slug: hostaway                  # listing page URL; permanent once published
+      one_liner: >-                   # at most 200 characters
+        Property management in Claude: ask about your Hostaway listings,
+        reservations, calendar and finance in plain language.
+      description: |-                 # at most 2000 characters
+        Hostaway connects Claude to your Hostaway account, so property managers can ask about their portfolio in plain language. Find listings by name, amenities or property type. Check reservations by arrival, departure or stay dates. See availability, nightly prices and minimum stays on the calendar. Review revenue, occupancy, owner statements and expenses per listing or per reservation.
+
+        Every request runs with the signed-in user's Hostaway permissions.
+      categories: []                  # TODO: 1 to 5, as named in the portal
+    use_cases:
+      - Find a listing and read its details, such as check-in times, amenities and custom fields.
+      - Check reservations and calendar availability, nightly prices and minimum stays.
+      - Review revenue, occupancy, owner statements and expenses per listing or per reservation.
+    prerequisites: A Hostaway account. Claude sees only what the signed-in user can see in Hostaway.
+    data_access: Read only
+    company:
+      contact:                        # TODO: team address for review updates
+    data_handling:
+      api: Our own (Hostaway)
+      personal_health_data: false
+      sponsored_content: false
+
+  gemini:
+    token_env: HOSTAWAY_MCP_TOKEN     # sent as a bearer token; no OAuth client yet
+
+  # Added only to the ZIP built by `scripts/build.py openai`, under
+  # extensions["com.openai"]. Limits are the ones OpenAI checks at submission.
+  openai:
+    oauth_client_id: chatgpt          # pre-registered public client on Hydra, PKCE
+    listing:
+      short_description: Insights for property managers   # at most 30 characters
+      long_description: |-            # at most 4000 characters
+        Hostaway connects ChatGPT to your Hostaway account, so property managers can ask about their portfolio in plain language. Find listings by name, amenities or property type. Check reservations by arrival, departure or stay dates. See availability, nightly prices and minimum stays on the calendar. Review revenue, occupancy, owner statements and expenses per listing or per reservation.
+
+        It is built for vacation rental property managers and their teams who run their business on Hostaway. Every request runs with the signed-in user's Hostaway permissions.
+      developer_name: Hostaway        # at most 80 characters
+      category: Business & Operations # one of the categories in scripts/build.py
+    # Review material, copied as-is to extensions["com.openai"].review. Initial
+    # review needs exactly 5 positive and 3 negative test cases and a demo
+    # recording URL. Reviewer credentials go in the OpenAI dashboard, never here.
+    review:                           # TODO
