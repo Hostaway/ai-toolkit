@@ -1,8 +1,8 @@
 # Hostaway MCP skills
 
-Each skill lives at `skills/<name>/SKILL.md`, following the
-[Agent Skills](https://agent-plugins.org/) convention. Every packaged plugin in
-this repository installs them.
+Each skill lives at `skills/<name>/SKILL.md` in this plugin, following the
+[Agent Skills](https://agent-plugins.org/) convention. The Claude Code plugin and the
+ChatGPT and Codex plugin install them.
 
 | Skill | Status | What it covers |
 | --- | --- | --- |

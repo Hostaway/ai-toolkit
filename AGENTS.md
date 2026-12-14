@@ -3,9 +3,9 @@
 ## Manifests are generated
 
 Every plugin manifest is generated from [`metadata/plugin.yaml`](metadata/plugin.yaml):
-`plugin.json`, `mcp.json`, `.mcp.json`, `.claude-plugin/plugin.json`,
-`.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json` and
-`gemini-extension.json`.
+`plugin.json`, `mcp.json`, `gemini-extension.json`, `.claude-plugin/marketplace.json`,
+`plugins/hostaway/.claude-plugin/plugin.json` and `plugins/hostaway/.mcp.json`. The
+script also copies `LICENSE` to `plugins/hostaway/LICENSE`.
 
 * Never edit those JSON files by hand. Change `metadata/plugin.yaml` instead.
 * After every change to `metadata/plugin.yaml`, run `scripts/build.py manifests` and
@@ -27,8 +27,18 @@ Every plugin manifest is generated from [`metadata/plugin.yaml`](metadata/plugin
 OAuth client secrets and reviewer credentials go in the OpenAI and Anthropic portals
 only, never in this repository or in the ZIP.
 
+## The Claude Code plugin folder
+
+`plugins/hostaway/` is the folder submitted to the Claude plugin directory. The
+directory rejects scripts, build files, `CLAUDE.md`, `AGENTS.md` and any file that the
+plugin's text names in a shell command. So:
+
+* Put nothing in `plugins/hostaway/` but Markdown, the generated manifests, the
+  licence and PNG images.
+* Never name `scripts/build.py` or another command in a file inside it.
+
 ## Skills
 
-Put each skill in `skills/<name>/SKILL.md` and add it to the table in
-[`skills/README.md`](skills/README.md). Skills must name only tools that the Hostaway
-MCP server exposes.
+Put each skill in `plugins/hostaway/skills/<name>/SKILL.md` and add it to the table in
+[`plugins/hostaway/skills/README.md`](plugins/hostaway/skills/README.md). Skills must
+name only tools that the Hostaway MCP server exposes.
