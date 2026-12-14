@@ -1,8 +1,8 @@
 # Source of truth for every plugin manifest in this repository.
 #
-# The JSON manifests (plugin.json, mcp.json, .mcp.json, .claude-plugin/*,
-# .cursor-plugin/plugin.json, gemini-extension.json) are generated from this
-# file. Do not edit them by hand. After a change here, run:
+# The JSON manifests (plugin.json, mcp.json, gemini-extension.json,
+# .claude-plugin/marketplace.json and the manifests in plugins/hostaway/) are
+# generated from this file. Do not edit them by hand. After a change here, run:
 #
 #   scripts/build.py manifests
 #
@@ -39,7 +39,7 @@ links:
   documentation: https://github.com/Hostaway/ai-toolkit#readme   # Claude directory; must be public
   support: https://support.hostaway.com/hc/en-us/requests/new   # returns 403 to bots: crawlers must be allowed
 
-# Square PNG, 512 to 2048 px, under 2 MB, path relative to the repository root.
+# Square PNG, 512 to 2048 px, under 2 MB, path relative to plugins/hostaway/.
 # Used as the Claude Code icon and as the OpenAI logo and composer icon.
 icon: ./assets/hostaway-logo-2048.png
 

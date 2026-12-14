@@ -1,5 +1,4 @@
 {
-  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "hostaway",
   "description": "Hostaway plugin marketplace for Claude Code",
   "owner": {
@@ -8,13 +7,12 @@
   "plugins": [
     {
       "name": "hostaway",
-      "displayName": "Hostaway",
       "description": "Connect AI agents to your Hostaway account: listings, reservations, calendar and finance, with skills for common property-management workflows.",
       "version": "0.1.0",
       "author": {
         "name": "Hostaway"
       },
-      "source": "./",
+      "source": "./plugins/hostaway",
       "category": "productivity",
       "homepage": "https://github.com/Hostaway/ai-toolkit"
     }

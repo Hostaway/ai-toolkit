@@ -29,6 +29,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 METADATA = ROOT / "metadata" / "plugin.yaml"
+# The Claude Code plugin, the folder submitted to the Claude plugin directory. It holds
+# only what Claude Code installs, because the directory rejects scripts, build files,
+# CLAUDE.md and AGENTS.md. The skills live here, and the OpenAI ZIP takes them from here.
+PLUGIN = "plugins/hostaway"
 AGENT_PLUGINS = "https://agent-plugins.org/schemas/1.0.0"
 
 # Category titles accepted by the OpenAI dashboard.
@@ -66,8 +70,8 @@ def render(m):
             "$schema": f"{AGENT_PLUGINS}/mcp.schema.json",
             "mcpServers": {mcp["server"]: {"type": "streamable-http", "url": mcp["url"]}},
         },
-        # Claude Code and Cursor.
-        ".mcp.json": {
+        # Claude Code.
+        f"{PLUGIN}/.mcp.json": {
             "mcpServers": {
                 mcp["server"]: {
                     "type": "http",
@@ -79,7 +83,7 @@ def render(m):
                 }
             }
         },
-        ".claude-plugin/plugin.json": drop_empty({
+        f"{PLUGIN}/.claude-plugin/plugin.json": drop_empty({
             "name": m["name"],
             "displayName": m["display_name"],
             "version": m["version"],
@@ -93,31 +97,20 @@ def render(m):
             "mcpServers": "./.mcp.json",
             "skills": "./skills/",
         }),
+        # The Claude directory accepts known fields only, so no $schema or displayName.
         ".claude-plugin/marketplace.json": {
-            "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
             "name": m["name"],
             "description": claude["marketplace"]["description"],
             "owner": {"name": m["author"]["name"]},
             "plugins": [{
                 "name": m["name"],
-                "displayName": m["display_name"],
                 "description": m["description"],
                 "version": m["version"],
                 "author": {"name": m["author"]["name"]},
-                "source": "./",
+                "source": f"./{PLUGIN}",
                 "category": claude["marketplace"]["category"],
                 "homepage": m["homepage"],
             }],
-        },
-        ".cursor-plugin/plugin.json": {
-            "name": m["name"],
-            "displayName": m["display_name"],
-            "description": m["description"],
-            "version": m["version"],
-            **publisher,
-            "keywords": m["keywords"],
-            "skills": "./skills/",
-            "mcpServers": "./.mcp.json",
         },
         "gemini-extension.json": {
             "name": m["name"],
@@ -134,6 +127,14 @@ def render(m):
 
 def dump(manifest):
     return json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
+
+
+def generated_files(m):
+    """Return {path: text} for every generated file committed in the repository."""
+    files = {path: dump(manifest) for path, manifest in render(m).items()}
+    # The plugin folder is submitted on its own, so it needs its own copy of the licence.
+    files[f"{PLUGIN}/LICENSE"] = (ROOT / "LICENSE").read_text()
+    return files
 
 
 # --- OpenAI ZIP --------------------------------------------------------------
@@ -174,27 +175,29 @@ def render_openai(m):
 
 def build_openai(m):
     plugin, mcp = render_openai(m)
-    paths = ["plugin.json", "mcp.json", "skills", "LICENSE"]
+    # Skills and the icon come from the plugin folder; the ZIP stores them at its root.
+    paths = ["LICENSE", f"{PLUGIN}/skills"]
     if m.get("icon"):
-        paths.append(m["icon"])
+        paths.append(f"{PLUGIN}/{m['icon'].removeprefix('./')}")
     # Tracked files only; files directly under skills/ (README.md) are not skills.
-    files = subprocess.run(
+    tracked = subprocess.run(
         ["git", "ls-files", "--", *paths], cwd=ROOT, check=True, capture_output=True, text=True
     ).stdout.split()
-    files = [f for f in files if not (f.startswith("skills/") and f.count("/") == 1)]
+    files = {f.removeprefix(f"{PLUGIN}/"): f for f in tracked}
+    files = {arc: src for arc, src in files.items()
+             if not (arc.startswith("skills/") and arc.count("/") == 1)}
     if m.get("icon") and m["icon"].removeprefix("./") not in files:
-        sys.exit(f"error: icon {m['icon']} is not committed")
+        sys.exit(f"error: icon {PLUGIN}/{m['icon'].removeprefix('./')} is not committed")
 
     zip_path = ROOT / "dist" / f"{m['name']}-{m['version']}-openai.zip"
     zip_path.parent.mkdir(exist_ok=True)
-    generated = {"plugin.json": plugin, "mcp.json": mcp}
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
-        for f in files:
-            if f in generated:
-                archive.writestr(f, dump(generated[f]))
-            else:
-                archive.write(ROOT / f, f)
-    print(f"Built {zip_path.relative_to(ROOT)}: {', '.join(files)}")
+        archive.writestr("plugin.json", dump(plugin))
+        archive.writestr("mcp.json", dump(mcp))
+        for arc, src in sorted(files.items()):
+            archive.write(ROOT / src, arc)
+    names = ["plugin.json", "mcp.json", *sorted(files)]
+    print(f"Built {zip_path.relative_to(ROOT)}: {', '.join(names)}")
 
 
 # --- Claude Connectors Directory -------------------------------------------------
@@ -295,11 +298,11 @@ def errors(m):
             yield f"{key}: must be an HTTPS URL"
 
     if icon := m.get("icon"):
-        path = ROOT / icon
+        path = ROOT / PLUGIN / icon
         if not icon.startswith("./"):
             yield "icon: use a path that starts with ./"
         elif not path.is_file():
-            yield f"icon: {icon} does not exist"
+            yield f"icon: {PLUGIN}/{icon.removeprefix('./')} does not exist"
         elif (size := png_size(path)) is None:
             yield "icon: must be a PNG"
         elif size[0] != size[1] or not 512 <= size[0] <= 2048:
@@ -375,15 +378,14 @@ def main():
         return
 
     stale = []
-    for path, manifest in render(m).items():
+    for path, text in generated_files(m).items():
         target = ROOT / path
-        text = dump(manifest)
         if target.exists() and target.read_text() == text:
             continue
         if args.command == "check":
             stale.append(path)
         else:
-            target.parent.mkdir(exist_ok=True)
+            target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(text)
             print(f"wrote {path}")
     if stale:
