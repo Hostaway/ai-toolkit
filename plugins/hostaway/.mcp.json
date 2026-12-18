@@ -4,7 +4,7 @@
       "type": "http",
       "url": "https://mcp.hostaway.com/mcp",
       "oauth": {
-        "clientId": "claude-code",
+        "clientId": "claude-ai",
         "callbackPort": 19876
       }
     }
