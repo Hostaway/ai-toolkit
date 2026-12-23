@@ -10,7 +10,7 @@
 
 name: hostaway                # stable id: lowercase letters, digits, single hyphens
 display_name: Hostaway        # at most 30 characters (OpenAI listing limit)
-version: "0.2.0"              # keep quoted: YAML would read 1.0 as a number
+version: "0.3.0"              # keep quoted: YAML would read 1.0 as a number
 description: >-
   Connect AI agents to your Hostaway account: listings, reservations, calendar,
   finance, guest messages, reviews and tasks, with skills for common
@@ -42,7 +42,7 @@ links:
   support: https://support.hostaway.com/hc/en-us/requests/new
 
 # Square PNG, 512 to 2048 px, under 2 MB, path relative to plugins/hostaway/.
-# Used as the Claude Code icon and as the OpenAI logo and composer icon.
+# Used as the Claude Code and Claude directory icon. OpenAI has its own, clients.openai.icon.
 icon: ./assets/hostaway-logo-2048.png
 
 mcp:
@@ -102,6 +102,9 @@ clients:
   # extensions["com.openai"]. Limits are the ones OpenAI checks at submission.
   openai:
     oauth_client_id: chatgpt          # pre-registered public client on Hydra, PKCE
+    # Logo and composer icon. Same limits as the shared icon, but the path is relative
+    # to the repository root, so the file stays out of the Claude Code plugin folder.
+    icon: ./assets/hostaway-logo-1024.png
     listing:
       short_description: Ask about your rentals   # at most 30 characters
       long_description: >-            # at most 4000 characters

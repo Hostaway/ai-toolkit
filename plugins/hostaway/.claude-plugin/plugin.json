@@ -1,7 +1,7 @@
 {
   "name": "hostaway",
   "displayName": "Hostaway",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Ask about your Hostaway listings, reservations, calendar, finances, guest messages, reviews and tasks, right in Claude.",
   "author": {
     "name": "Hostaway",

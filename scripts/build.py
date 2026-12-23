@@ -157,8 +157,8 @@ def render_openai(m):
             "privacyPolicyURL": links.get("privacy_policy"),
             "termsOfServiceURL": links.get("terms_of_service"),
             "defaultPrompt": listing.get("default_prompts"),
-            "logo": m.get("icon"),
-            "composerIcon": m.get("icon"),
+            "logo": o.get("icon"),
+            "composerIcon": o.get("icon"),
         }),
         "review": o.get("review"),
     })}
@@ -176,10 +176,11 @@ def render_openai(m):
 
 def build_openai(m):
     plugin, mcp = render_openai(m)
-    # Skills and the icon come from the plugin folder; the ZIP stores them at its root.
+    # Skills come from the plugin folder; the ZIP stores them at its root. The icon keeps its path.
     paths = ["LICENSE", f"{PLUGIN}/skills"]
-    if m.get("icon"):
-        paths.append(f"{PLUGIN}/{m['icon'].removeprefix('./')}")
+    icon = (m["clients"]["openai"].get("icon") or "").removeprefix("./")
+    if icon:
+        paths.append(icon)
     # Tracked files only; files directly under skills/ (README.md) are not skills.
     tracked = subprocess.run(
         ["git", "ls-files", "--", *paths], cwd=ROOT, check=True, capture_output=True, text=True
@@ -187,8 +188,8 @@ def build_openai(m):
     files = {f.removeprefix(f"{PLUGIN}/"): f for f in tracked}
     files = {arc: src for arc, src in files.items()
              if not (arc.startswith("skills/") and arc.count("/") == 1)}
-    if m.get("icon") and m["icon"].removeprefix("./") not in files:
-        sys.exit(f"error: icon {PLUGIN}/{m['icon'].removeprefix('./')} is not committed")
+    if icon and icon not in files:
+        sys.exit(f"error: icon {icon} is not committed")
 
     zip_path = ROOT / "dist" / f"{m['name']}-{m['version']}-openai.zip"
     zip_path.parent.mkdir(exist_ok=True)
@@ -298,18 +299,24 @@ def errors(m):
         if url and not url.startswith("https://"):
             yield f"{key}: must be an HTTPS URL"
 
-    if icon := m.get("icon"):
-        path = ROOT / PLUGIN / icon
+    icons = {
+        "icon": (m.get("icon"), PLUGIN),
+        "clients.openai.icon": (m["clients"]["openai"].get("icon"), "."),
+    }
+    for key, (icon, folder) in icons.items():
+        if not icon:
+            continue
+        path = ROOT / folder / icon
         if not icon.startswith("./"):
-            yield "icon: use a path that starts with ./"
+            yield f"{key}: use a path that starts with ./"
         elif not path.is_file():
-            yield f"icon: {PLUGIN}/{icon.removeprefix('./')} does not exist"
+            yield f"{key}: {path.relative_to(ROOT)} does not exist"
         elif (size := png_size(path)) is None:
-            yield "icon: must be a PNG"
+            yield f"{key}: must be a PNG"
         elif size[0] != size[1] or not 512 <= size[0] <= 2048:
-            yield f"icon: must be square, 512 to 2048 px (is {size[0]}x{size[1]})"
+            yield f"{key}: must be square, 512 to 2048 px (is {size[0]}x{size[1]})"
         elif path.stat().st_size >= 2 * 1024 * 1024:
-            yield "icon: must be under 2 MB"
+            yield f"{key}: must be under 2 MB"
 
     listing = m["clients"]["openai"]["listing"]
     short = listing["short_description"]
@@ -344,8 +351,8 @@ def openai_warnings(m):
     for key in ("website", "support", "privacy_policy", "terms_of_service"):
         if not links.get(key):
             yield f"links.{key} is empty: OpenAI review requires it"
-    if not m.get("icon"):
-        yield "icon is empty: OpenAI review requires an app icon"
+    if not m["clients"]["openai"].get("icon"):
+        yield "clients.openai.icon is empty: OpenAI review requires an app icon"
     review = m["clients"]["openai"].get("review") or {}
     cases = review.get("test_cases") or {}
     if len(cases.get("positive") or []) != 5 or len(cases.get("negative") or []) != 3:

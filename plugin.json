@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "hostaway",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Connect AI agents to your Hostaway account: listings, reservations, calendar, finance, guest messages, reviews and tasks, with skills for common property-management workflows.",
   "author": {
     "name": "Hostaway",

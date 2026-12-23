@@ -41,6 +41,7 @@ manifest from it.
 | `plugins/hostaway/.claude-plugin/plugin.json`, `plugins/hostaway/.mcp.json` | Claude Code plugin and its MCP server | No, generated |
 | `plugins/hostaway/LICENSE` | Copy of `LICENSE` | No, generated |
 | `.claude-plugin/marketplace.json` | Claude Code marketplace, points at `plugins/hostaway` | No, generated |
+| `assets/hostaway-logo-1024.png` | OpenAI logo, included in the OpenAI ZIP | Yes |
 | `plugin.json`, `mcp.json` | Agent Plugins: ChatGPT, Codex, Kiro | No, generated |
 | `gemini-extension.json` | Gemini CLI | No, generated |
 | `dist/` | OpenAI ZIP output, not committed | No |
@@ -110,8 +111,8 @@ In Claude Code, run `/mcp` to sign in.
 ### Publish to ChatGPT and Codex
 
 1. Run `scripts/build.py openai`. It writes `dist/hostaway-<version>-openai.zip`, with
-   `plugin.json`, `mcp.json`, `LICENSE`, and the skills and icon from
-   `plugins/hostaway/`, using only files tracked by git. It prints a warning for each field the OpenAI review requires and
+   `plugin.json`, `mcp.json`, `LICENSE`, the skills from `plugins/hostaway/` and the icon
+   set in `clients.openai.icon`, using only files tracked by git. It prints a warning for each field the OpenAI review requires and
    `metadata/plugin.yaml` does not set yet.
 2. Upload the ZIP at [platform.openai.com/plugins](https://platform.openai.com/plugins).
 3. In **Metadata & Skills → Review information**, enter the reviewer credentials. They
