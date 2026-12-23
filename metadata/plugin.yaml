@@ -103,7 +103,7 @@ clients:
     # review needs exactly 5 positive and 3 negative test cases and a demo
     # recording URL. Reviewer credentials go in the OpenAI dashboard, never here.
     review:
-      # demo_recording_url:           # TODO: add once the video exists; OpenAI expects a string, not null
+      demo_recording_url: https://www.youtube.com/watch?v=5jEGuuQm3Jg
       test_cases:
         positive:
           - description: >-
