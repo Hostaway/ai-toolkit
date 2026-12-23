@@ -1,7 +1,7 @@
 <h1 align="center">Hostaway MCP Server</h1>
 
 <p align="center">
-  <b>The official Model Context Protocol (MCP) server and agent skills for Hostaway: give your AI tools access to your listings, reservations, calendar and finance data.</b>
+  <b>The official Model Context Protocol (MCP) server and agent skills for Hostaway: give your AI tools access to your listings, reservations, calendar, finance, guest messages, reviews and tasks.</b>
 </p>
 
 <p align="center">
@@ -26,6 +26,8 @@ With the Hostaway MCP Server, you will be able to:
 * **Find and review listings**: search by name, amenities or property type, and read details such as check-in times and custom fields.
 * **Check reservations and availability**: see bookings by arrival, departure or stay dates, and see open nights, prices and minimum stays on the calendar.
 * **Understand performance**: revenue, occupancy, owner statements and expenses per listing or per reservation.
+* **Follow guest messages and reviews**: read guest conversations, and see what guests praise and complain about.
+* **Keep track of tasks**: see cleaning, maintenance and other tasks with their status, due date and assignee.
 
 ## Contents
 
@@ -68,9 +70,11 @@ All tools are **read-only**. Tool names and parameters may change while the serv
 
 | Area | Tools |
 | --- | --- |
-| **Listings** | `listListings` · `getListing` · `listAmenities` · `listPropertyTypes` · `listCustomFields` |
+| **Listings** | `listListings` · `getListing` · `listAmenities` · `listPropertyTypes` · `listCustomFields` · `listListingFacts` |
 | **Reservations and calendar** | `listReservations` · `getCalendar` |
 | **Finance** | `getListingFinancials` · `listReservationFinancials` · `getOccupancy` · `listFinanceFormulas` · `listOwnerStatements` · `listExpenses` |
+| **Guest messages and reviews** | `listConversations` · `listMessages` · `listReviews` |
+| **Tasks** | `listTasks` · `getTask` · `listTaskAssignees` |
 
 ---
 

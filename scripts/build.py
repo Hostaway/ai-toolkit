@@ -156,6 +156,7 @@ def render_openai(m):
             "supportURL": links.get("support"),
             "privacyPolicyURL": links.get("privacy_policy"),
             "termsOfServiceURL": links.get("terms_of_service"),
+            "defaultPrompt": listing.get("default_prompts"),
             "logo": m.get("icon"),
             "composerIcon": m.get("icon"),
         }),
@@ -318,6 +319,9 @@ def errors(m):
         yield "clients.openai.listing.long_description: at most 4000 characters"
     if len(listing["developer_name"]) > 80:
         yield "clients.openai.listing.developer_name: at most 80 characters"
+    prompts = listing.get("default_prompts") or []
+    if len(prompts) > 3 or len(set(prompts)) != len(prompts) or any(len(p) > 128 for p in prompts):
+        yield "clients.openai.listing.default_prompts: at most 3, unique, at most 128 characters each"
     if listing["category"] not in OPENAI_CATEGORIES:
         yield f"clients.openai.listing.category: one of {', '.join(sorted(OPENAI_CATEGORIES))}"
     if len(m["keywords"]) > 25:

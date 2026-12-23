@@ -163,7 +163,7 @@ The ZIP's `plugin.json` and `mcp.json` are the repository's files with an
 `metadata/plugin.yaml`:
 
 * In `plugin.json`: the directory listing (`interface`: subtitle, description,
-  category, listing links, icon) and the review material (`review`: test cases, demo
+  category, listing links, starter prompts, icon) and the review material (`review`: test cases, demo
   recording). See
   [OpenAI: Manifest fields](https://developers.openai.com/plugins/deploy/submission#manifest-fields).
 * In `mcp.json`: the `chatgpt` OAuth client. See

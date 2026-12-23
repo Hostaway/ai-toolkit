@@ -1,8 +1,8 @@
 # Hostaway plugin for Claude Code
 
 This plugin connects Claude Code to your Hostaway account through the Hostaway MCP
-server, so you can ask about your listings, reservations, calendar and finance in plain
-language.
+server, so you can ask about your listings, reservations, calendar, finance, guest
+messages, reviews and tasks in plain language.
 
 You sign in with your Hostaway account. Every request runs with your Hostaway
 permissions, so Claude sees only what you can see in Hostaway. All tools are read-only.

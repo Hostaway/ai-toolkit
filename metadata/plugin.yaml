@@ -12,8 +12,9 @@ name: hostaway                # stable id: lowercase letters, digits, single hyp
 display_name: Hostaway        # at most 30 characters (OpenAI listing limit)
 version: "0.2.0"              # keep quoted: YAML would read 1.0 as a number
 description: >-
-  Connect AI agents to your Hostaway account: listings, reservations, calendar
-  and finance, with skills for common property-management workflows.
+  Connect AI agents to your Hostaway account: listings, reservations, calendar,
+  finance, guest messages, reviews and tasks, with skills for common
+  property-management workflows.
 author:
   name: Hostaway
   url: https://www.hostaway.com
@@ -36,8 +37,9 @@ links:
   website: https://www.hostaway.com/
   privacy_policy: https://www.hostaway.com/privacy-policy/
   terms_of_service: https://www.hostaway.com/terms/
-  documentation: https://github.com/Hostaway/ai-toolkit#readme   # Claude directory; must be public
-  support: https://support.hostaway.com/hc/en-us/requests/new   # returns 403 to bots: crawlers must be allowed
+  # Both support.hostaway.com pages return 403 to bots: crawlers must be allowed.
+  documentation: https://support.hostaway.com/hc/en-us/articles/60263809676699-Hostaway-AI-Use-Hostaway-with-AI-assistants   # Claude directory; must be public
+  support: https://support.hostaway.com/hc/en-us/requests/new
 
 # Square PNG, 512 to 2048 px, under 2 MB, path relative to plugins/hostaway/.
 # Used as the Claude Code icon and as the OpenAI logo and composer icon.
@@ -65,16 +67,19 @@ clients:
       slug: hostaway                  # listing page URL; permanent once published
       one_liner: >-                   # at most 200 characters
         Property management in Claude: ask about your Hostaway listings,
-        reservations, calendar and finance in plain language.
+        reservations, calendar, finance, guest messages, reviews and tasks in plain
+        language.
       description: |-                 # at most 2000 characters
-        Hostaway connects Claude to your Hostaway account, so property managers can ask about their portfolio in plain language. Find listings by name, amenities or property type. Check reservations by arrival, departure or stay dates. See availability, nightly prices and minimum stays on the calendar. Review revenue, occupancy, owner statements and expenses per listing or per reservation.
+        Hostaway connects Claude to your Hostaway account, so property managers can ask about their portfolio in plain language. Find listings by name, amenities or property type. Check reservations by arrival, departure or stay dates. See availability, nightly prices and minimum stays on the calendar. Review revenue, occupancy, owner statements and expenses per listing or per reservation. Read guest conversations and reviews, and follow cleaning and maintenance tasks.
 
-        Every request runs with the signed-in user's Hostaway permissions.
+        It's read-only: Claude looks up your data, but it cannot book, cancel, message guests or change settings. Every request runs with the signed-in user's Hostaway permissions.
       categories: []                  # TODO: 1 to 5, as named in the portal
     use_cases:
       - Find a listing and read its details, such as check-in times, amenities and custom fields.
       - Check reservations and calendar availability, nightly prices and minimum stays.
       - Review revenue, occupancy, owner statements and expenses per listing or per reservation.
+      - Summarize guest reviews and conversations, such as what guests praise and complain about most.
+      - See open cleaning and maintenance tasks, with their due dates and assignees.
     prerequisites: A Hostaway account. Claude sees only what the signed-in user can see in Hostaway.
     data_access: Read only
     company:
@@ -92,18 +97,29 @@ clients:
   openai:
     oauth_client_id: chatgpt          # pre-registered public client on Hydra, PKCE
     listing:
-      short_description: Insights for property managers   # at most 30 characters
-      long_description: |-            # at most 4000 characters
-        Hostaway connects ChatGPT to your Hostaway account, so property managers can ask about their portfolio in plain language. Find listings by name, amenities or property type. Check reservations by arrival, departure or stay dates. See availability, nightly prices and minimum stays on the calendar. Review revenue, occupancy, owner statements and expenses per listing or per reservation.
-
-        It is built for vacation rental property managers and their teams who run their business on Hostaway. Every request runs with the signed-in user's Hostaway permissions.
+      short_description: Ask about your rentals   # at most 30 characters
+      long_description: >-            # at most 4000 characters
+        Connect your Hostaway account and ask questions about your vacation rental
+        business in plain language. See your listings, calendar and occupancy, upcoming
+        and past reservations, revenue, expenses and owner statements, guest
+        conversations and reviews, and cleaning and maintenance tasks. It's read-only:
+        it looks up your data, but it cannot book, cancel, message guests or change
+        settings. Sign in with your Hostaway login.
+      default_prompts:                # starter prompts: at most 3, unique, 128 characters each
+        - >-
+          Summarize my guest reviews from the past 6 months: what do guests praise, and
+          what do they complain about most?
+        - Which of my listings had the highest and lowest occupancy over the past 3 months?
+        - >-
+          What was my total revenue over the past year, which listings earned the most,
+          and what were my biggest expenses?
       developer_name: Hostaway        # at most 80 characters
       category: Business & Operations # one of the categories in scripts/build.py
     # Review material, copied as-is to extensions["com.openai"].review. Initial
     # review needs exactly 5 positive and 3 negative test cases and a demo
     # recording URL. Reviewer credentials go in the OpenAI dashboard, never here.
     review:
-      demo_recording_url: https://www.youtube.com/watch?v=5jEGuuQm3Jg
+      demo_recording_url: https://youtu.be/5jEGuuQm3Jg
       test_cases:
         positive:
           - description: >-

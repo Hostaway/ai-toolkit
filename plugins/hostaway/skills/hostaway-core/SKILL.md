@@ -1,12 +1,9 @@
 ---
 name: hostaway-core
-description: Use when the user asks about their Hostaway account (listings, reservations, calendar availability, revenue, occupancy, owner statements or expenses) and the Hostaway MCP tools are connected.
+description: Use when the user asks about their Hostaway account (listings, reservations, calendar availability, guest messages, reviews, tasks, revenue, occupancy, owner statements or expenses) and the Hostaway MCP tools are connected.
 ---
 
 # Hostaway core
-
-> **Preview.** This skill is a placeholder and will be expanded as the Hostaway
-> MCP server's tool set settles.
 
 Answer from the Hostaway MCP tools, never from memory. The tools are read-only.
 
