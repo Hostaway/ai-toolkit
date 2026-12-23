@@ -52,6 +52,9 @@ mcp:
 # Settings that exist for one client only. Everything above is shared.
 clients:
   claude_code:
+    description: >-                   # replaces the shared description in the Claude Code manifests
+      Ask about your Hostaway listings, reservations, calendar, finances, guest
+      messages, reviews and tasks, right in Claude.
     oauth_client_id: claude-code      # pre-registered public client on Hydra
     oauth_callback_port: 19876
     marketplace:

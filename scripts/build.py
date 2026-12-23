@@ -87,7 +87,7 @@ def render(m):
             "name": m["name"],
             "displayName": m["display_name"],
             "version": m["version"],
-            "description": m["description"],
+            "description": claude["description"],
             **publisher,
             "keywords": m["keywords"],
             "icon": m.get("icon"),
@@ -104,7 +104,7 @@ def render(m):
             "owner": {"name": m["author"]["name"]},
             "plugins": [{
                 "name": m["name"],
-                "description": m["description"],
+                "description": claude["description"],
                 "version": m["version"],
                 "author": {"name": m["author"]["name"]},
                 "source": f"./{PLUGIN}",
