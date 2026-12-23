@@ -1,11 +1,21 @@
 # Hostaway plugin for Claude
 
-This plugin connects Claude  to your Hostaway account through the Hostaway MCP
-server, so you can ask about your listings, reservations, calendar, finance, guest
-messages, reviews and tasks in plain language.
+Connect your Hostaway account and ask questions about your vacation rental business in plain language. See your listings, calendar and occupancy, upcoming and past reservations, revenue, expenses and owner statements, guest conversations and reviews, and cleaning and maintenance tasks. It's read-only: it looks up your data, but it cannot book, cancel, message guests or change settings. Sign in with your Hostaway login.
 
-You sign in with your Hostaway account. Every request runs with your Hostaway
-permissions, so Claude sees only what you can see in Hostaway. All tools are read-only.
+## Questions to try
+
+- Summarize my guest reviews from the past 6 months: what do guests praise, and what do they complain about most?
+- Which tasks are still open, and who is each one assigned to?
+- Which of my listings had the most check-ins over the past year?
+- Which of my listings had the highest and lowest occupancy over the past 3 months?
+- What was my total revenue over the past year, which listings earned the most, and what were my biggest expenses?
+
+## Set it up in Claude
+
+1. In Claude, open Plugins, find Hostaway and add it.
+2. Sign in with your Hostaway account.
+
+Full steps: [https://support.hostaway.com/hc/en-us/articles/60263809676699](https://support.hostaway.com/hc/en-us/articles/60263809676699)
 
 ## What it adds
 
@@ -26,8 +36,6 @@ In Claude Code, run:
 Then run `/mcp` and sign in with your Hostaway account.
 
 ## Support
-
-Link to the help article for the full setup steps: [https://support.hostaway.com/hc/en-us/articles/60263809676699](https://support.hostaway.com/hc/en-us/articles/60263809676699)
 
 For questions about your Hostaway account, contact
 [Hostaway support](https://support.hostaway.com/hc/en-us/requests/new). To report a bug
