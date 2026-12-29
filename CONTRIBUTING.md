@@ -26,31 +26,30 @@ behaviour or data are best reported through Hostaway support.
 
 ## How the repository works
 
-Every AI tool reads its own manifest, but most of the content is the same: name,
-version, description, endpoint and listing links. That content is written once, in
-[`metadata/plugin.yaml`](metadata/plugin.yaml), and `scripts/build.py` generates every
-manifest from it.
+The plugin supports two platforms, Claude and OpenAI (ChatGPT and Codex). Each reads
+its own manifests, but most of the content is the same: name, version, description,
+endpoint and listing links. That content is written once, in
+[`metadata/plugin.yaml`](metadata/plugin.yaml), and `scripts/build.py` generates both
+sets of manifests from it.
 
 | Path | What it is | Edit by hand? |
 | --- | --- | --- |
 | `metadata/plugin.yaml` | Source of truth for every manifest and directory listing | Yes |
 | `scripts/build.py` | Generates the manifests, builds the OpenAI ZIP, prints the Claude listing | Yes |
 | `plugins/hostaway/` | The Claude Code plugin, submitted to the Claude plugin directory | See below |
-| `plugins/hostaway/skills/` | Agent skills, one folder per skill, for every AI tool | Yes |
+| `plugins/hostaway/skills/` | Agent skills, one folder per skill, for Claude and OpenAI | Yes |
 | `plugins/hostaway/README.md`, `plugins/hostaway/assets/` | Plugin readme and icon | Yes |
 | `plugins/hostaway/.claude-plugin/plugin.json`, `plugins/hostaway/.mcp.json` | Claude Code plugin and its MCP server | No, generated |
 | `plugins/hostaway/LICENSE` | Copy of `LICENSE` | No, generated |
 | `.claude-plugin/marketplace.json` | Claude Code marketplace, points at `plugins/hostaway` | No, generated |
 | `assets/hostaway-logo-1024.png` | OpenAI logo, included in the OpenAI ZIP | Yes |
-| `plugin.json`, `mcp.json` | Agent Plugins: ChatGPT, Codex, Kiro | No, generated |
-| `gemini-extension.json` | Gemini CLI | No, generated |
 | `dist/` | OpenAI ZIP output, not committed | No |
 
-The generated files are committed because Claude Code and Gemini install the plugin
-straight from this repository. CI runs `scripts/build.py check` on every pull
+The Claude manifests are committed because Claude reads the plugin straight from this
+repository. CI runs `scripts/build.py check` on every pull
 request and fails if a generated file differs from `metadata/plugin.yaml`.
 
-The ChatGPT and Claude directories do not read this repository:
+The OpenAI directory and the Claude Connectors Directory do not read this repository:
 
 * **OpenAI** takes a ZIP uploaded at
   [platform.openai.com/plugins](https://platform.openai.com/plugins), built by
@@ -62,13 +61,13 @@ The ChatGPT and Claude directories do not read this repository:
 ### Why the Claude Code plugin is in a subfolder
 
 The Claude plugin directory accepts scripts and build files only from verified
-organisations. It also rejects `CLAUDE.md` and `AGENTS.md`, and any file that the
-plugin's text names in a shell command. So we submit `plugins/hostaway/` on its own and
-keep the tooling outside it. Inside that folder:
+organisations. It also rejects `CLAUDE.md` and `AGENTS.md`, and it checks the words in
+every file. So we submit `plugins/hostaway/` on its own and keep the tooling outside it.
+The path of a submission cannot change, so do not move or rename the folder.
 
-* Add only Markdown, the generated manifests, the licence and PNG images.
-* Never name `scripts/build.py` or another command, so keep build instructions in this
-  file.
+[AGENTS.md](AGENTS.md#the-claude-code-plugin-folder) lists what may go in it. In short:
+only Markdown, the generated manifests, the licence and PNG images, with no install
+steps, commands or names of settings files in the text.
 
 ## Common tasks
 
@@ -93,7 +92,7 @@ keep the tooling outside it. Inside that folder:
    the front matter.
 2. Name only tools that the Hostaway MCP server exposes.
 3. Add the skill to the table in
-   [`plugins/hostaway/skills/README.md`](plugins/hostaway/skills/README.md).
+   [`plugins/hostaway/README.md`](plugins/hostaway/README.md).
 
 Claude Code picks up the skills folder on its own, and the OpenAI ZIP copies it, so no
 manifest changes are needed.
@@ -124,13 +123,17 @@ In Claude Code, run `/mcp` to sign in.
    with character counts against each limit, and a warning for each required field
    that is still empty.
 2. Enter the values at [claude.ai/directory/manage](https://claude.ai/directory/manage).
-   The OAuth client secret is entered there only.
+   The `claude-ai` client has no secret, only a client id. To check in the portal:
+   Anthropic's documentation describes this setup only with a client id and a secret, so
+   confirm that **Client secret** can be left out.
 
 See [Claude: Submit a connector to the directory](https://claude.com/docs/connectors/building/submission).
 
 ### Publish to the Claude plugin directory
 
-Submit the `plugins/hostaway` folder, not the repository root.
+Submit the `plugins/hostaway` folder, not the repository root, at
+[claude.ai/directory/manage](https://claude.ai/directory/manage). See
+[Claude: Plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist).
 
 ## Reference
 
@@ -144,8 +147,7 @@ client on that server:
 | --- | --- | --- |
 | Claude Code | `claude-code`, public, callback `http://localhost:19876/callback` | `plugins/hostaway/.mcp.json` |
 | ChatGPT and Codex | `chatgpt`, public with PKCE, no client secret | OpenAI ZIP only |
-| Claude (web, desktop and mobile) | `claude-ai`, client secret held by Anthropic | Claude developer portal |
-| Gemini | None yet | — |
+| Claude (web, desktop and mobile) | `claude-ai`, public, no client secret | Claude developer portal |
 
 All client ids live in `metadata/plugin.yaml`. Authorization and token endpoints and
 scopes come from OAuth discovery, starting at
@@ -153,14 +155,14 @@ scopes come from OAuth discovery, starting at
 
 ### Why `mcp.json` and `.mcp.json`
 
-Agent Plugins requires the root `mcp.json` filename and its transport name
-(`streamable-http`). Claude Code reads `plugins/hostaway/.mcp.json` with its own
+OpenAI reads `mcp.json` at the root of the ZIP, in the Agent Plugins format, with the
+transport name `streamable-http`. Claude Code reads `plugins/hostaway/.mcp.json` with its own
 transport name (`http`).
 
-### What the OpenAI ZIP adds
+### What is in the OpenAI manifests
 
-The ZIP's `plugin.json` and `mcp.json` are the repository's files with an
-`extensions["com.openai"]` block added, built from the `clients.openai` section of
+The ZIP's `plugin.json` and `mcp.json` hold the shared values plus an
+`extensions["com.openai"]` block, built from the `clients.openai` section of
 `metadata/plugin.yaml`:
 
 * In `plugin.json`: the directory listing (`interface`: subtitle, description,
@@ -180,14 +182,6 @@ The ZIP's `plugin.json` and `mcp.json` are the repository's files with an
   }
 }
 ```
-
-These blocks are in the ZIP only, for three reasons:
-
-* The Agent Plugins schema does not allow `extensions` on an MCP server, so the
-  repository's `mcp.json` stays valid for other Agent Plugins clients.
-* The `chatgpt` client accepts only ChatGPT's callback URL, so other clients that read
-  the repository cannot use it.
-* The listing and review material matter only to the OpenAI directory.
 
 ## Pull requests
 

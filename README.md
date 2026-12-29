@@ -16,8 +16,8 @@
 > **This project is in development and is not yet publicly available.** The install
 > links for each AI tool will be added here when they are ready.
 
-The **Hostaway MCP Server** connects MCP-compatible AI tools, such as Claude, ChatGPT,
-Codex and Gemini, to your Hostaway account. Once connected, you can ask your AI
+The **Hostaway MCP Server** connects MCP-compatible AI tools, such as Claude, ChatGPT
+and Codex, to your Hostaway account. Once connected, you can ask your AI
 tool about your properties in plain language, and it calls the right Hostaway
 operations for you.
 
@@ -51,7 +51,6 @@ permissions, so the AI tool sees only what you can see in Hostaway.
 | ChatGPT and Codex | Hostaway plugin in the OpenAI plugin directory | Coming soon |
 | Claude (web, desktop and mobile) | Hostaway connector in the Claude Connectors Directory | Coming soon |
 | Claude Code | Plugin from this repository, see below | Available for testing |
-| Gemini CLI | Extension from this repository | No sign-in yet |
 
 ### Claude Code
 
@@ -82,7 +81,7 @@ All tools are **read-only**. Tool names and parameters may change while the serv
 
 Skills teach your AI tool how to use the Hostaway tools well, for example to look up a
 listing's id before asking for its reservations. They are installed with the plugin
-in ChatGPT, Codex and Claude Code. See [`plugins/hostaway/skills/README.md`](plugins/hostaway/skills/README.md)
+in ChatGPT, Codex and Claude Code. See the [plugin README](plugins/hostaway/README.md#skills)
 for the list.
 
 ---
@@ -91,7 +90,6 @@ for the list.
 
 * Listings in the ChatGPT and Claude directories
 * The connector switched on for every Hostaway account
-* Sign-in for Gemini
 * More skills: reservations, finance, guest inbox and guest feedback
 * MCP Registry listing (`server.json`)
 

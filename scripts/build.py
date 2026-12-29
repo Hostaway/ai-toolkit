@@ -10,9 +10,8 @@
   scripts/build.py openai                build dist/<name>-<version>-openai.zip
   scripts/build.py claude-ai             print the Claude Connectors Directory listing
 
-The OpenAI ZIP gets extensions["com.openai"] in plugin.json (listing and review)
-and in mcp.json (OAuth client). The Agent Plugins schema does not allow
-`extensions` on an MCP server, so those blocks stay out of the repository files.
+The Claude manifests are committed. The OpenAI ones (plugin.json and mcp.json, in the
+Agent Plugins format) exist only in the ZIP, because OpenAI reads nothing else.
 https://developers.openai.com/plugins/deploy/submission#manifest-fields
 """
 
@@ -49,28 +48,15 @@ def drop_empty(d):
     return {k: v for k, v in d.items() if v not in (None, "", [], {})}
 
 
+def publisher(m):
+    """Fields that the Claude and OpenAI plugin manifests share."""
+    return {key: m[key] for key in ("author", "homepage", "repository", "license")}
+
+
 def render(m):
     """Return {path: manifest} for every manifest committed in the repository."""
     mcp, links, claude = m["mcp"], m.get("links") or {}, m["clients"]["claude_code"]
-    identity = {"name": m["name"], "version": m["version"], "description": m["description"]}
-    publisher = {
-        "author": m["author"],
-        "homepage": m["homepage"],
-        "repository": m["repository"],
-        "license": m["license"],
-    }
     return {
-        # Agent Plugins: OpenAI Codex, ChatGPT, Kiro.
-        "plugin.json": {
-            "$schema": f"{AGENT_PLUGINS}/plugin.schema.json",
-            **identity, **publisher,
-            "keywords": m["keywords"],
-        },
-        "mcp.json": {
-            "$schema": f"{AGENT_PLUGINS}/mcp.schema.json",
-            "mcpServers": {mcp["server"]: {"type": "streamable-http", "url": mcp["url"]}},
-        },
-        # Claude Code.
         f"{PLUGIN}/.mcp.json": {
             "mcpServers": {
                 mcp["server"]: {
@@ -83,19 +69,19 @@ def render(m):
                 }
             }
         },
+        # No mcpServers or skills keys: Claude Code finds .mcp.json and skills/ on its own,
+        # and the Claude directory rejects a manifest that names .mcp.json.
         f"{PLUGIN}/.claude-plugin/plugin.json": drop_empty({
             "name": m["name"],
             "displayName": m["display_name"],
             "version": m["version"],
             "description": claude["description"],
-            **publisher,
+            **publisher(m),
             "keywords": m["keywords"],
             "icon": m.get("icon"),
             "supportUrl": links.get("support"),
             "privacyPolicyUrl": links.get("privacy_policy"),
             "termsOfServiceUrl": links.get("terms_of_service"),
-            "mcpServers": "./.mcp.json",
-            "skills": "./skills/",
         }),
         # The Claude directory accepts known fields only, so no $schema or displayName.
         ".claude-plugin/marketplace.json": {
@@ -111,16 +97,6 @@ def render(m):
                 "category": claude["marketplace"]["category"],
                 "homepage": m["homepage"],
             }],
-        },
-        "gemini-extension.json": {
-            "name": m["name"],
-            "version": m["version"],
-            "mcpServers": {
-                mcp["server"]: {
-                    "httpUrl": mcp["url"],
-                    "headers": {"Authorization": f"Bearer ${{{m['clients']['gemini']['token_env']}}}"},
-                }
-            },
         },
     }
 
@@ -141,10 +117,16 @@ def generated_files(m):
 
 def render_openai(m):
     """Return (plugin.json, mcp.json) for the OpenAI ZIP."""
-    manifests = render(m)
     o, links = m["clients"]["openai"], m.get("links") or {}
     listing = o["listing"]
-    plugin = manifests["plugin.json"]
+    plugin = {
+        "$schema": f"{AGENT_PLUGINS}/plugin.schema.json",
+        "name": m["name"],
+        "version": m["version"],
+        "description": m["description"],
+        **publisher(m),
+        "keywords": m["keywords"],
+    }
     plugin["extensions"] = {"com.openai": drop_empty({
         "interface": drop_empty({
             "displayName": m["display_name"],
@@ -163,14 +145,20 @@ def render_openai(m):
         "review": o.get("review"),
     })}
 
-    mcp = manifests["mcp.json"]
-    server = mcp["mcpServers"][m["mcp"]["server"]]
     # Public client: PKCE, no secret. Endpoints and scopes come from OAuth discovery.
-    server["extensions"] = {"com.openai": {"auth": {
+    auth = {
         "type": "oauth",
         "client": {"mode": "provided", "clientId": o["oauth_client_id"],
                    "tokenEndpointAuthMethod": "none"},
-    }}}
+    }
+    mcp = {
+        "$schema": f"{AGENT_PLUGINS}/mcp.schema.json",
+        "mcpServers": {m["mcp"]["server"]: {
+            "type": "streamable-http",
+            "url": m["mcp"]["url"],
+            "extensions": {"com.openai": {"auth": auth}},
+        }},
+    }
     return plugin, mcp
 
 
@@ -181,13 +169,11 @@ def build_openai(m):
     icon = (m["clients"]["openai"].get("icon") or "").removeprefix("./")
     if icon:
         paths.append(icon)
-    # Tracked files only; files directly under skills/ (README.md) are not skills.
+    # Tracked files only.
     tracked = subprocess.run(
         ["git", "ls-files", "--", *paths], cwd=ROOT, check=True, capture_output=True, text=True
     ).stdout.split()
     files = {f.removeprefix(f"{PLUGIN}/"): f for f in tracked}
-    files = {arc: src for arc, src in files.items()
-             if not (arc.startswith("skills/") and arc.count("/") == 1)}
     if icon and icon not in files:
         sys.exit(f"error: icon {icon} is not committed")
 
@@ -249,7 +235,7 @@ def print_claude_ai(m):
     field("Primary contact", c["company"]["contact"])
     print("\n6. Authentication")
     field("OAuth client ID", c["oauth_client_id"])
-    print("  OAuth client secret: enter it in the portal; it is never stored in this repository.")
+    print("  OAuth client secret: none, claude-ai is a public client.")
     print("  Redirect URI to register on Hydra: https://claude.ai/api/mcp/auth_callback")
     print("\n7. Data handling")
     field("Underlying API", c["data_handling"]["api"])

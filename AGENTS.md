@@ -2,10 +2,13 @@
 
 ## Manifests are generated
 
-Every plugin manifest is generated from [`metadata/plugin.yaml`](metadata/plugin.yaml):
-`plugin.json`, `mcp.json`, `gemini-extension.json`, `.claude-plugin/marketplace.json`,
-`plugins/hostaway/.claude-plugin/plugin.json` and `plugins/hostaway/.mcp.json`. The
-script also copies `LICENSE` to `plugins/hostaway/LICENSE`.
+This repository supports two platforms: Claude and OpenAI (ChatGPT and Codex). Their
+manifests are generated from [`metadata/plugin.yaml`](metadata/plugin.yaml):
+
+* Claude, committed: `.claude-plugin/marketplace.json`,
+  `plugins/hostaway/.claude-plugin/plugin.json` and `plugins/hostaway/.mcp.json`. The
+  script also copies `LICENSE` to `plugins/hostaway/LICENSE`.
+* OpenAI, not committed: `plugin.json` and `mcp.json`, written only into the ZIP.
 
 * Never edit those JSON files by hand. Change `metadata/plugin.yaml` instead.
 * After every change to `metadata/plugin.yaml`, run `scripts/build.py manifests` and
@@ -24,21 +27,29 @@ script also copies `LICENSE` to `plugins/hostaway/LICENSE`.
 
 ## Never commit secrets
 
-OAuth client secrets and reviewer credentials go in the OpenAI and Anthropic portals
-only, never in this repository or in the ZIP.
+The OAuth clients (`claude-code`, `claude-ai` and `chatgpt`) are public: they have a
+client id and no client secret. Do not ask for a secret or add a field for one.
+
+Reviewer credentials go in the OpenAI and Anthropic portals only, never in this
+repository or in the ZIP.
 
 ## The Claude Code plugin folder
 
-`plugins/hostaway/` is the folder submitted to the Claude plugin directory. The
-directory rejects scripts, build files, `CLAUDE.md`, `AGENTS.md` and any file that the
-plugin's text names in a shell command. So:
+`plugins/hostaway/` is the folder submitted to the Claude plugin directory. Do not move
+or rename it: the path of a submission cannot change. The directory rejects scripts,
+build files, `CLAUDE.md` and `AGENTS.md`, and it checks the words in every file. So:
 
 * Put nothing in `plugins/hostaway/` but Markdown, the generated manifests, the
   licence and PNG images.
-* Never name `scripts/build.py` or another command in a file inside it.
+* Write no install steps, shell or slash commands, package manager names, environment
+  variables, hook names or Claude Code options in it. Do not name settings or agent
+  files, such as `.mcp.json` or `CLAUDE.md`. Setup steps go in the help article, and
+  commands in the root `README.md` or `CONTRIBUTING.md`.
+* Put web addresses only in its `README.md`, its `LICENSE` and the generated manifests,
+  never in a skill. Write links as plain `[text](target)`.
 
 ## Skills
 
 Put each skill in `plugins/hostaway/skills/<name>/SKILL.md` and add it to the table in
-[`plugins/hostaway/skills/README.md`](plugins/hostaway/skills/README.md). Skills must
-name only tools that the Hostaway MCP server exposes.
+[`plugins/hostaway/README.md`](plugins/hostaway/README.md). Skills must name only tools
+that the Hostaway MCP server exposes.

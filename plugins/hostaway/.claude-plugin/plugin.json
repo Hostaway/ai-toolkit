@@ -24,7 +24,5 @@
   "icon": "./assets/hostaway-logo-2048.png",
   "supportUrl": "https://support.hostaway.com/hc/en-us/requests/new",
   "privacyPolicyUrl": "https://www.hostaway.com/privacy-policy/",
-  "termsOfServiceUrl": "https://www.hostaway.com/terms/",
-  "mcpServers": "./.mcp.json",
-  "skills": "./skills/"
+  "termsOfServiceUrl": "https://www.hostaway.com/terms/"
 }
