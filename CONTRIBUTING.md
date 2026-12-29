@@ -128,9 +128,7 @@ In Claude Code, run `/mcp` to sign in.
    with character counts against each limit, and a warning for each required field
    that is still empty.
 2. Enter the values at [claude.ai/directory/manage](https://claude.ai/directory/manage).
-   The `claude-ai` client has no secret, only a client id. To check in the portal:
-   Anthropic's documentation describes this setup only with a client id and a secret, so
-   confirm that **Client secret** can be left out.
+   For the OAuth client, enter only the client id `claude-ai`: there is no client secret.
 
 See [Claude: Submit a connector to the directory](https://claude.com/docs/connectors/building/submission).
 
@@ -151,11 +149,15 @@ client on that server:
 | AI tool | Client | Where it is set |
 | --- | --- | --- |
 | Claude Code | `claude-code`, public, callback `http://localhost:19876/callback` | `plugins/hostaway/.mcp.json` |
-| ChatGPT and Codex | `chatgpt`, public with PKCE, no client secret | OpenAI ZIP only |
+| ChatGPT | `chatgpt`, public with PKCE, no client secret | OpenAI ZIP only |
+| Codex, server added by hand | `codex`, public, no client secret, callback `http://127.0.0.1:<port>/callback/C5opNup0dvmW` | The user's Codex configuration |
 | Claude (web, desktop and mobile) | `claude-ai`, public, no client secret | Claude developer portal |
 
-All client ids live in `metadata/plugin.yaml`. Authorization and token endpoints and
-scopes come from OAuth discovery, starting at
+Codex derives the last part of its callback from the server URL, and Hydra accepts any
+port. The OpenAI ZIP holds one client id, `chatgpt`, which does not accept this callback.
+
+All client ids except `codex` live in `metadata/plugin.yaml`. Authorization and token
+endpoints and scopes come from OAuth discovery, starting at
 `https://mcp.hostaway.com/.well-known/oauth-protected-resource`.
 
 ### Why `mcp.json` and `.mcp.json`

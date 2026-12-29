@@ -62,6 +62,22 @@ claude plugin install hostaway@hostaway
 
 Then run `/mcp` in Claude Code and sign in with your Hostaway account.
 
+### OAuth clients
+
+Each AI tool signs in with its own OAuth client, because each one returns to a different
+callback URL after the sign-in. All four are public clients: they have a client id and
+**no client secret**.
+
+| AI tool | Client ID | Client secret | Callback URL |
+| --- | --- | --- | --- |
+| Claude Code | `claude-code` | None | `http://localhost:19876/callback` |
+| Claude (web, desktop, mobile and Cowork) | `claude-ai` | None | `https://claude.ai/api/mcp/auth_callback` |
+| ChatGPT | `chatgpt` | None | `https://chatgpt.com/connector/oauth/<callback_id>` |
+| Codex | `codex` | None | `http://127.0.0.1:<port>/callback/C5opNup0dvmW` |
+
+You need to enter the client id only if you add the server by hand, for example as a custom
+connector in Claude.
+
 ---
 
 ## Supported tools

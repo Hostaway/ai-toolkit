@@ -29,8 +29,8 @@ When you change them:
 
 ## Never commit secrets
 
-The OAuth clients (`claude-code`, `claude-ai` and `chatgpt`) are public: they have a
-client id and no client secret. Do not ask for a secret or add a field for one.
+The OAuth clients (`claude-code`, `claude-ai`, `chatgpt` and `codex`) are public: they
+have a client id and no client secret. Do not ask for a secret or add a field for one.
 
 Reviewer credentials go in the OpenAI and Anthropic portals only, never in this
 repository or in the ZIP.
