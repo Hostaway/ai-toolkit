@@ -1,8 +1,8 @@
 # Source of truth for every plugin manifest in this repository.
 #
-# The JSON manifests (plugin.json, mcp.json, gemini-extension.json,
-# .claude-plugin/marketplace.json and the manifests in plugins/hostaway/) are
-# generated from this file. Do not edit them by hand. After a change here, run:
+# The Claude manifests (.claude-plugin/marketplace.json and the ones in
+# plugins/hostaway/) and the OpenAI ZIP are generated from this file. Do not edit
+# the manifests by hand. After a change here, run:
 #
 #   scripts/build.py manifests
 #
@@ -65,7 +65,7 @@ clients:
   # claude.ai/directory/manage reads nothing from this repository:
   # `scripts/build.py claude-ai` prints these values to enter there by hand.
   claude_ai:
-    oauth_client_id: claude-ai        # client on Hydra; its secret goes in the portal only
+    oauth_client_id: claude-ai        # public client on Hydra, client id only, no secret
     listing:
       slug: hostaway                  # listing page URL; permanent once published
       one_liner: >-                   # at most 200 characters
@@ -94,9 +94,6 @@ clients:
       api: Our own (Hostaway)
       personal_health_data: false
       sponsored_content: false
-
-  gemini:
-    token_env: HOSTAWAY_MCP_TOKEN     # sent as a bearer token; no OAuth client yet
 
   # Added only to the ZIP built by `scripts/build.py openai`, under
   # extensions["com.openai"]. Limits are the ones OpenAI checks at submission.

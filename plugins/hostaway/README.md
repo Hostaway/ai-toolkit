@@ -10,38 +10,26 @@ Connect your Hostaway account and ask questions about your vacation rental busin
 - Which of my listings had the highest and lowest occupancy over the past 3 months?
 - What was my total revenue over the past year, which listings earned the most, and what were my biggest expenses?
 
-## Set it up in Claude
+## What it connects to
 
-1. In Claude, open Plugins, find Hostaway and add it.
-2. Sign in with your Hostaway account.
+The plugin connects Claude to the Hostaway MCP server, [mcp.hostaway.com](https://mcp.hostaway.com/mcp), and to nothing else. Every request runs with your Hostaway permissions, so Claude sees only what you can see in Hostaway.
 
-Full steps: [https://support.hostaway.com/hc/en-us/articles/60263809676699](https://support.hostaway.com/hc/en-us/articles/60263809676699)
+## Skills
 
-## What it adds
+Skills teach Claude how to use the Hostaway tools well.
 
-* The Hostaway MCP server at `https://mcp.hostaway.com/mcp`.
-* Skills that teach Claude how to use the Hostaway tools well. See
-  [`skills/README.md`](skills/README.md).
-
-## Install
-
-In Claude, open Plugins, find Hostaway and add it. Then sign in with your Hostaway account.
-
-In Claude Code, run:
-
-```
-/plugin install hostaway --marketplace Hostaway/ai-toolkit
-```
-
-Then run `/mcp` and sign in with your Hostaway account.
+| Skill | What it covers |
+| --- | --- |
+| hostaway-core | Listings, reservations, calendar and finance lookups |
 
 ## Support
 
+To get started, see [Use Hostaway with AI assistants](https://support.hostaway.com/hc/en-us/articles/60263809676699).
 For questions about your Hostaway account, contact
 [Hostaway support](https://support.hostaway.com/hc/en-us/requests/new). To report a bug
-in the plugin or its skills, open an issue at
-[github.com/Hostaway/ai-toolkit](https://github.com/Hostaway/ai-toolkit/issues). 
+in the plugin or its skills, open an issue on
+[GitHub](https://github.com/Hostaway/ai-toolkit/issues).
 
 ## Licence
 
-[Apache License 2.0](LICENSE)
+Apache License 2.0
