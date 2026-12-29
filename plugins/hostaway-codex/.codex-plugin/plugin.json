@@ -1,6 +1,6 @@
 {
   "name": "hostaway",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Connect AI agents to your Hostaway account: listings, reservations, calendar, finance, guest messages, reviews and tasks, with skills for common property-management workflows.",
   "author": {
     "name": "Hostaway",

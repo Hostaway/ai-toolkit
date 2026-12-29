@@ -11,7 +11,7 @@
 
 name: hostaway                # stable id: lowercase letters, digits, single hyphens
 display_name: Hostaway        # at most 30 characters (OpenAI listing limit)
-version: "0.3.0"              # keep quoted: YAML would read 1.0 as a number
+version: "0.4.0"              # keep quoted: YAML would read 1.0 as a number
 description: >-
   Connect AI agents to your Hostaway account: listings, reservations, calendar,
   finance, guest messages, reviews and tasks, with skills for common
