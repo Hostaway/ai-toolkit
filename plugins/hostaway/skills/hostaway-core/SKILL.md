@@ -5,31 +5,33 @@ description: Use when the user asks about their Hostaway account (listings, rese
 
 # Hostaway core
 
-Answer from the Hostaway MCP tools, never from memory. The tools are read-only.
+Answer from the Hostaway MCP tools, never from memory. Each tool's description
+explains its own filters, default dates and fields. The rules below are about using
+the tools together.
 
-## Find before you fetch
+The tools are read-only. If the user asks to change something, say that you cannot
+and point them to the Hostaway dashboard.
 
-Never guess an id: look it up first.
+## Find the right records
 
-1. Start with `listListings` to find the listings the user means (it supports
-   fuzzy name search).
-2. Use `getListing` for one listing's detail; pass `fields` to ask only for the
-   columns you need.
-3. Use `listReservations` for bookings and `getCalendar` for availability,
-   nightly prices and minimum stays.
+- Never guess an id: look it up first. When the user names a listing, start with
+  `listListings`.
+- Before you say that something about a listing is not recorded, check
+  `listListingFacts` as well as `getListing`.
 
-## Money and performance
+## Use the same dates everywhere
 
-- `getListingFinancials`: revenue and other finance formulas per listing.
-- `listReservationFinancials`: the same, per reservation.
-- `getOccupancy`: nights available and booked, occupancy and revenue.
-- `listFinanceFormulas`: the formula names the finance tools accept.
-- `listOwnerStatements` and `listExpenses`: owner statements and the expenses on them.
+- If the user names a period, pass it explicitly to every tool you call.
+- If they do not, remember that default periods differ: some tools cover the last
+  calendar month, others the last 30 days. When an answer needs more than one tool,
+  choose one period and pass it to all of them.
+- To compare revenue with occupancy, pass the same `stay_from` and `stay_last` to
+  `getListingFinancials` and `getOccupancy`. By default the first counts arrivals and
+  the second counts nights.
+- Always say which date range the answer covers.
 
-Finance tools default to arrivals in the last calendar month. If the user
-names a period, pass it explicitly, and say which date range you used.
+## Give complete figures
 
-## Catalogues
-
-`listAmenities`, `listPropertyTypes` and `listCustomFields` return the ids that
-the listing filters take.
+- Results come in pages. Before you count, rank or add up rows, read every page or use
+  the totals in the result. If you stop early, say that the answer is partial.
+- Never add amounts in different currencies: give one total per currency.

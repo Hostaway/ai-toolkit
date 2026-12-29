@@ -83,8 +83,13 @@ steps, commands or names of settings files in the text.
 
 1. Raise `version` in `metadata/plugin.yaml`. Keep it quoted, such as `"0.2.0"`.
 2. Run `scripts/build.py manifests` and commit.
-3. Upload a new ZIP to OpenAI (see below). OpenAI needs a new version number for every
+3. **Claude plugin directory**: merge to the branch the submission follows. The
+   directory picks up the new commit and checks it, with no new submission. Follow the
+   result at [claude.ai/directory/manage](https://claude.ai/directory/manage).
+4. **OpenAI**: upload a new ZIP (see below). OpenAI needs a new version number for every
    package upload.
+5. **Claude Connectors Directory**: if the listing texts changed, enter them again by
+   hand (see below).
 
 ### Add a skill
 

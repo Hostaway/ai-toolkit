@@ -13,8 +13,9 @@
 ---
 
 > [!IMPORTANT]
-> **This project is in development and is not yet publicly available.** The install
-> links for each AI tool will be added here when they are ready.
+> **This project is in development and is not yet in the ChatGPT and Claude directories.**
+> For now, you can test it in [Claude Code](#claude-code). The install links for the
+> other AI tools will be added here when they are ready.
 
 The **Hostaway MCP Server** connects MCP-compatible AI tools, such as Claude, ChatGPT
 and Codex, to your Hostaway account. Once connected, you can ask your AI
@@ -25,7 +26,7 @@ With the Hostaway MCP Server, you will be able to:
 
 * **Find and review listings**: search by name, amenities or property type, and read details such as check-in times and custom fields.
 * **Check reservations and availability**: see bookings by arrival, departure or stay dates, and see open nights, prices and minimum stays on the calendar.
-* **Understand performance**: revenue, occupancy, owner statements and expenses per listing or per reservation.
+* **Understand performance**: revenue and expenses per listing or per reservation, occupancy and owner statements per listing.
 * **Follow guest messages and reviews**: read guest conversations, and see what guests praise and complain about.
 * **Keep track of tasks**: see cleaning, maintenance and other tasks with their status, due date and assignee.
 
@@ -49,7 +50,7 @@ permissions, so the AI tool sees only what you can see in Hostaway.
 | AI tool | How to connect | Status |
 | --- | --- | --- |
 | ChatGPT and Codex | Hostaway plugin in the OpenAI plugin directory | Coming soon |
-| Claude (web, desktop and mobile) | Hostaway connector in the Claude Connectors Directory | Coming soon |
+| Claude (web, desktop and mobile) | Hostaway plugin (tools and skills) or connector (tools only) in the Claude directory | Coming soon |
 | Claude Code | Plugin from this repository, see below | Available for testing |
 
 ### Claude Code
@@ -81,8 +82,8 @@ All tools are **read-only**. Tool names and parameters may change while the serv
 
 Skills teach your AI tool how to use the Hostaway tools well, for example to look up a
 listing's id before asking for its reservations. They are installed with the plugin
-in ChatGPT, Codex and Claude Code. See the [plugin README](plugins/hostaway/README.md#skills)
-for the list.
+in ChatGPT, Codex, Claude and Claude Code. The Claude connector on its own does not
+include them. See the [plugin README](plugins/hostaway/README.md#skills) for the list.
 
 ---
 
