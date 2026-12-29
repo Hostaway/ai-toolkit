@@ -20,7 +20,7 @@ Skills teach Claude how to use the Hostaway tools well.
 
 | Skill | What it covers |
 | --- | --- |
-| hostaway-core | Listings, reservations, calendar and finance lookups |
+| hostaway-core | Listings, reservations, calendar, finance, guest messages, reviews and tasks |
 
 ## Support
 

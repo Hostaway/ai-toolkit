@@ -10,6 +10,8 @@ manifests are generated from [`metadata/plugin.yaml`](metadata/plugin.yaml):
   script also copies `LICENSE` to `plugins/hostaway/LICENSE`.
 * OpenAI, not committed: `plugin.json` and `mcp.json`, written only into the ZIP.
 
+When you change them:
+
 * Never edit those JSON files by hand. Change `metadata/plugin.yaml` instead.
 * After every change to `metadata/plugin.yaml`, run `scripts/build.py manifests` and
   commit the YAML and the regenerated JSON files together.

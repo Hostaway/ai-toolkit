@@ -83,7 +83,7 @@ clients:
     use_cases:
       - Find a listing and read its details, such as check-in times, amenities and custom fields.
       - Check reservations and calendar availability, nightly prices and minimum stays.
-      - Review revenue, occupancy, owner statements and expenses per listing or per reservation.
+      - Review revenue and expenses per listing or per reservation, and occupancy and owner statements per listing.
       - Summarize guest reviews and conversations, such as what guests praise and complain about most.
       - See open cleaning and maintenance tasks, with their due dates and assignees.
     prerequisites: A Hostaway account. Claude sees only what the signed-in user can see in Hostaway.
