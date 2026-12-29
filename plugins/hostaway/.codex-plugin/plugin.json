@@ -21,7 +21,16 @@
     "owner-statements"
   ],
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
+  "mcpServers": {
+    "hostaway": {
+      "type": "http",
+      "url": "https://mcp.hostaway.com/mcp",
+      "oauth": {
+        "clientId": "codex",
+        "callbackPort": 19877
+      }
+    }
+  },
   "interface": {
     "displayName": "Hostaway",
     "shortDescription": "Ask about your rentals",

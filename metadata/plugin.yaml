@@ -1,9 +1,8 @@
 # Source of truth for every plugin manifest in this repository.
 #
-# The Claude manifests (.claude-plugin/marketplace.json and the ones in
-# plugins/hostaway/), the Codex plugin (.agents/plugins/marketplace.json and
-# plugins/hostaway-codex/) and the OpenAI ZIP are generated from this file. Do not edit
-# the manifests by hand. After a change here, run:
+# The Claude and Codex manifests (.claude-plugin/marketplace.json,
+# .agents/plugins/marketplace.json and the ones in plugins/hostaway/) and the OpenAI ZIP
+# are generated from this file. Do not edit the manifests by hand. After a change here, run:
 #
 #   scripts/build.py manifests
 #

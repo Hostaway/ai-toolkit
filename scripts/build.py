@@ -5,13 +5,13 @@
 # ///
 """Generate the plugin manifests from metadata/plugin.yaml and build the OpenAI ZIP.
 
-  scripts/build.py manifests             write every manifest and the Codex plugin
-  scripts/build.py check                 fail if a generated file is out of date
+  scripts/build.py manifests             write every manifest
+  scripts/build.py check                 fail if a manifest differs from metadata/plugin.yaml
   scripts/build.py openai                build dist/<name>-<version>-openai.zip
   scripts/build.py claude-ai             print the Claude Connectors Directory listing
 
-The Claude and Codex plugins are committed, because both apps install them from this
-repository. The manifests for the OpenAI directory (plugin.json and mcp.json, in the Agent
+The Claude and Codex manifests are committed, because both apps install the plugin from
+this repository. The manifests for the OpenAI directory (plugin.json and mcp.json, in the Agent
 Plugins format) exist only in the ZIP, because the directory reads nothing else.
 https://developers.openai.com/plugins/deploy/submission#manifest-fields
 """
@@ -29,13 +29,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 METADATA = ROOT / "metadata" / "plugin.yaml"
-# The Claude Code plugin, the folder submitted to the Claude plugin directory. It holds
-# only what Claude Code installs, because the directory rejects scripts, build files,
+# The Claude Code and Codex plugin, the folder submitted to the Claude plugin directory. It
+# holds only what the two apps install, because the directory rejects scripts, build files,
 # CLAUDE.md and AGENTS.md. The skills live here, and the OpenAI ZIP takes them from here.
 PLUGIN = "plugins/hostaway"
-# The Codex plugin, all generated. Codex would also install the Claude plugin, but then it
-# signs in as claude-code, and Hydra refuses its callback URL.
-CODEX_PLUGIN = "plugins/hostaway-codex"
 AGENT_PLUGINS = "https://agent-plugins.org/schemas/1.0.0"
 
 # Category titles accepted by the OpenAI dashboard.
@@ -74,18 +71,16 @@ def openai_interface(m):
     })
 
 
-def mcp_config(m, client):
-    """Return .mcp.json, which Claude Code and Codex read in the same format."""
+def mcp_servers(m, client):
+    """Return mcpServers, which Claude Code and Codex read in the same format."""
     return {
-        "mcpServers": {
-            m["mcp"]["server"]: {
-                "type": "http",
-                "url": m["mcp"]["url"],
-                "oauth": {
-                    "clientId": client["oauth_client_id"],
-                    "callbackPort": client["oauth_callback_port"],
-                },
-            }
+        m["mcp"]["server"]: {
+            "type": "http",
+            "url": m["mcp"]["url"],
+            "oauth": {
+                "clientId": client["oauth_client_id"],
+                "callbackPort": client["oauth_callback_port"],
+            },
         }
     }
 
@@ -94,7 +89,7 @@ def render(m):
     """Return {path: manifest} for every manifest committed in the repository."""
     links, claude = m.get("links") or {}, m["clients"]["claude_code"]
     return {
-        f"{PLUGIN}/.mcp.json": mcp_config(m, claude),
+        f"{PLUGIN}/.mcp.json": {"mcpServers": mcp_servers(m, claude)},
         # No mcpServers or skills keys: Claude Code finds .mcp.json and skills/ on its own,
         # and the Claude directory rejects a manifest that names .mcp.json.
         f"{PLUGIN}/.claude-plugin/plugin.json": drop_empty({
@@ -124,15 +119,16 @@ def render(m):
                 "homepage": m["homepage"],
             }],
         },
-        f"{CODEX_PLUGIN}/.mcp.json": mcp_config(m, m["clients"]["codex"]),
-        f"{CODEX_PLUGIN}/.codex-plugin/plugin.json": {
+        # The server is written here, not in .mcp.json, because Codex must not sign in as
+        # claude-code: Hydra refuses its callback URL.
+        f"{PLUGIN}/.codex-plugin/plugin.json": {
             "name": m["name"],
             "version": m["version"],
             "description": m["description"],
             **publisher(m),
             "keywords": m["keywords"],
             "skills": "./skills/",
-            "mcpServers": "./.mcp.json",
+            "mcpServers": mcp_servers(m, m["clients"]["codex"]),
             "interface": openai_interface(m),
         },
         # Codex reads this file before .claude-plugin/marketplace.json.
@@ -141,7 +137,7 @@ def render(m):
             "interface": {"displayName": m["display_name"]},
             "plugins": [{
                 "name": m["name"],
-                "source": {"source": "local", "path": f"./{CODEX_PLUGIN}"},
+                "source": {"source": "local", "path": f"./{PLUGIN}"},
                 "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
                 "category": m["clients"]["openai"]["listing"]["category"],
             }],
@@ -154,23 +150,11 @@ def dump(manifest):
 
 
 def generated_files(m):
-    """Return {path: bytes} for every generated file committed in the repository."""
-    files = {path: dump(manifest).encode() for path, manifest in render(m).items()}
-    # Each plugin folder is installed on its own, so it needs its own copy of the licence.
-    for plugin in (PLUGIN, CODEX_PLUGIN):
-        files[f"{plugin}/LICENSE"] = (ROOT / "LICENSE").read_bytes()
-    # Codex reads skills only from inside its plugin folder, so it gets a copy.
-    for path in plugin_files(f"{PLUGIN}/skills"):
-        files[path.replace(PLUGIN, CODEX_PLUGIN, 1)] = (ROOT / path).read_bytes()
+    """Return {path: text} for every generated file committed in the repository."""
+    files = {path: dump(manifest) for path, manifest in render(m).items()}
+    # The plugin folder is submitted on its own, so it needs its own copy of the licence.
+    files[f"{PLUGIN}/LICENSE"] = (ROOT / "LICENSE").read_text()
     return files
-
-
-def plugin_files(folder):
-    """Return the path of every file in a folder, without macOS .DS_Store files."""
-    return sorted(
-        p.relative_to(ROOT).as_posix() for p in (ROOT / folder).rglob("*")
-        if p.is_file() and p.name != ".DS_Store"
-    )
 
 
 # --- OpenAI ZIP --------------------------------------------------------------
@@ -402,8 +386,8 @@ def openai_warnings(m):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("manifests", help="write every manifest and the Codex plugin")
-    commands.add_parser("check", help="fail if a generated file is out of date")
+    commands.add_parser("manifests", help="write every manifest")
+    commands.add_parser("check", help="fail if a manifest is out of date")
     commands.add_parser("openai", help="build the OpenAI ZIP")
     commands.add_parser("claude-ai", help="print the Claude Connectors Directory listing")
     args = parser.parse_args()
@@ -425,29 +409,19 @@ def main():
         return
 
     stale = []
-    files = generated_files(m)
-    for path, content in files.items():
+    for path, text in generated_files(m).items():
         target = ROOT / path
-        if target.exists() and target.read_bytes() == content:
+        if target.exists() and target.read_text() == text:
             continue
         if args.command == "check":
             stale.append(path)
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(content)
+            target.write_text(text)
             print(f"wrote {path}")
-    # The whole Codex folder is generated: a file left there belongs to a removed skill.
-    for path in plugin_files(CODEX_PLUGIN):
-        if path in files:
-            continue
-        if args.command == "check":
-            stale.append(path)
-        else:
-            (ROOT / path).unlink()
-            print(f"removed {path}")
     if stale:
         sys.exit(
-            "error: out of date with metadata/plugin.yaml or plugins/hostaway/skills: " + ", ".join(stale)
+            "error: out of date with metadata/plugin.yaml: " + ", ".join(stale)
             + "\nRun scripts/build.py manifests and commit the result."
         )
 

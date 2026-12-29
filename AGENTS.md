@@ -8,19 +8,17 @@ manifests are generated from [`metadata/plugin.yaml`](metadata/plugin.yaml):
 * Claude, committed: `.claude-plugin/marketplace.json`,
   `plugins/hostaway/.claude-plugin/plugin.json` and `plugins/hostaway/.mcp.json`. The
   script also copies `LICENSE` to `plugins/hostaway/LICENSE`.
-* Codex, committed: `.agents/plugins/marketplace.json` and the whole
-  `plugins/hostaway-codex/` folder, with copies of the skills and of `LICENSE`.
+* Codex, committed: `.agents/plugins/marketplace.json` and
+  `plugins/hostaway/.codex-plugin/plugin.json`.
 * OpenAI directory, not committed: `plugin.json` and `mcp.json`, written only into the ZIP.
 
 When you change them:
 
 * Never edit those JSON files by hand. Change `metadata/plugin.yaml` instead.
-* Never edit anything in `plugins/hostaway-codex/`. Change `metadata/plugin.yaml`, or the
-  skill in `plugins/hostaway/skills/`.
-* After every change to `metadata/plugin.yaml` or to a skill, run
-  `scripts/build.py manifests` and commit the change and the regenerated files together.
+* After every change to `metadata/plugin.yaml`, run `scripts/build.py manifests` and
+  commit the YAML and the regenerated JSON files together.
 * Before committing, run `scripts/build.py check`. CI runs the same check and fails
-  the pull request if a generated file is out of date.
+  the pull request if a manifest is out of date.
 * If the script rejects a value (subtitle length, category, icon size), fix the value
   in `metadata/plugin.yaml`; do not work around the check.
 
@@ -57,6 +55,5 @@ build files, `CLAUDE.md` and `AGENTS.md`, and it checks the words in every file.
 ## Skills
 
 Put each skill in `plugins/hostaway/skills/<name>/SKILL.md` and add it to the table in
-[`plugins/hostaway/README.md`](plugins/hostaway/README.md). Then run
-`scripts/build.py manifests`, which copies it to the Codex plugin. Skills must name only
-tools that the Hostaway MCP server exposes.
+[`plugins/hostaway/README.md`](plugins/hostaway/README.md). Skills must name only tools
+that the Hostaway MCP server exposes.
