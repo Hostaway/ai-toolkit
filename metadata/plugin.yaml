@@ -1,7 +1,8 @@
 # Source of truth for every plugin manifest in this repository.
 #
 # The Claude manifests (.claude-plugin/marketplace.json and the ones in
-# plugins/hostaway/) and the OpenAI ZIP are generated from this file. Do not edit
+# plugins/hostaway/), the Codex plugin (.agents/plugins/marketplace.json and
+# plugins/hostaway-codex/) and the OpenAI ZIP are generated from this file. Do not edit
 # the manifests by hand. After a change here, run:
 #
 #   scripts/build.py manifests
@@ -95,8 +96,14 @@ clients:
       personal_health_data: false
       sponsored_content: false
 
-  # Added only to the ZIP built by `scripts/build.py openai`, under
-  # extensions["com.openai"]. Limits are the ones OpenAI checks at submission.
+  # Codex, plugin installed from this repository. Its listing texts are the ones in
+  # clients.openai.listing.
+  codex:
+    oauth_client_id: codex            # pre-registered public client on Hydra
+    oauth_callback_port: 19877
+
+  # Added to the ZIP built by `scripts/build.py openai`, under extensions["com.openai"].
+  # Limits are the ones OpenAI checks at submission.
   openai:
     oauth_client_id: chatgpt          # pre-registered public client on Hydra, PKCE
     # Logo and composer icon. Same limits as the shared icon, but the path is relative

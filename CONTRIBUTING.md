@@ -29,8 +29,8 @@ behaviour or data are best reported through Hostaway support.
 The plugin supports two platforms, Claude and OpenAI (ChatGPT and Codex). Each reads
 its own manifests, but most of the content is the same: name, version, description,
 endpoint and listing links. That content is written once, in
-[`metadata/plugin.yaml`](metadata/plugin.yaml), and `scripts/build.py` generates both
-sets of manifests from it.
+[`metadata/plugin.yaml`](metadata/plugin.yaml), and `scripts/build.py` generates all the
+manifests from it.
 
 | Path | What it is | Edit by hand? |
 | --- | --- | --- |
@@ -42,12 +42,14 @@ sets of manifests from it.
 | `plugins/hostaway/.claude-plugin/plugin.json`, `plugins/hostaway/.mcp.json` | Claude Code plugin and its MCP server | No, generated |
 | `plugins/hostaway/LICENSE` | Copy of `LICENSE` | No, generated |
 | `.claude-plugin/marketplace.json` | Claude Code marketplace, points at `plugins/hostaway` | No, generated |
+| `plugins/hostaway-codex/` | The Codex plugin, with a copy of the skills | No, generated |
+| `.agents/plugins/marketplace.json` | Codex marketplace, points at `plugins/hostaway-codex` | No, generated |
 | `assets/hostaway-logo-1024.png` | OpenAI logo, included in the OpenAI ZIP | Yes |
 | `dist/` | OpenAI ZIP output, not committed | No |
 
-The Claude manifests are committed because Claude reads the plugin straight from this
-repository. CI runs `scripts/build.py check` on every pull
-request and fails if a generated file differs from `metadata/plugin.yaml`.
+The Claude and Codex plugins are committed because both apps read them straight from this
+repository. CI runs `scripts/build.py check` on every pull request and fails if a
+generated file is out of date.
 
 The OpenAI directory and the Claude Connectors Directory do not read this repository:
 
@@ -68,6 +70,14 @@ The path of a submission cannot change, so do not move or rename the folder.
 [AGENTS.md](AGENTS.md#the-claude-code-plugin-folder) lists what may go in it. In short:
 only Markdown, the generated manifests, the licence and PNG images, with no install
 steps, commands or names of settings files in the text.
+
+### Why Codex has its own plugin folder
+
+Codex can also install the Claude plugin, but then it signs in with the `claude-code`
+client, and Hydra refuses the callback URL that Codex uses. So Codex gets its own folder,
+with the `codex` client. Codex reads `.agents/plugins/marketplace.json` before
+`.claude-plugin/marketplace.json`, so it finds the right one. Claude Code does not read
+`.agents/`.
 
 ## Common tasks
 
@@ -99,6 +109,9 @@ steps, commands or names of settings files in the text.
 3. Add the skill to the table in
    [`plugins/hostaway/README.md`](plugins/hostaway/README.md).
 
+4. Run `scripts/build.py manifests` to copy the skill to `plugins/hostaway-codex/`, and
+   commit both. Do the same when you change or remove a skill.
+
 Claude Code picks up the skills folder on its own, and the OpenAI ZIP copies it, so no
 manifest changes are needed.
 
@@ -111,6 +124,16 @@ claude plugin validate . --strict                    # check the marketplace
 ```
 
 In Claude Code, run `/mcp` to sign in.
+
+### Test locally in Codex
+
+```bash
+codex plugin marketplace add .       # use this checkout as a marketplace
+codex plugin add hostaway@hostaway   # install the plugin from it
+codex mcp login hostaway             # sign in
+```
+
+Codex installs a copy of the plugin. After a change, run the second command again.
 
 ### Publish to ChatGPT and Codex
 
@@ -150,21 +173,21 @@ client on that server:
 | --- | --- | --- |
 | Claude Code | `claude-code`, public, callback `http://localhost:19876/callback` | `plugins/hostaway/.mcp.json` |
 | ChatGPT | `chatgpt`, public with PKCE, no client secret | OpenAI ZIP only |
-| Codex, server added by hand | `codex`, public, no client secret, callback `http://127.0.0.1:<port>/callback/C5opNup0dvmW` | The user's Codex configuration |
+| Codex | `codex`, public, no client secret, callback `http://127.0.0.1:<port>/callback/C5opNup0dvmW` | `plugins/hostaway-codex/.mcp.json` |
 | Claude (web, desktop and mobile) | `claude-ai`, public, no client secret | Claude developer portal |
 
 Codex derives the last part of its callback from the server URL, and Hydra accepts any
 port. The OpenAI ZIP holds one client id, `chatgpt`, which does not accept this callback.
 
-All client ids except `codex` live in `metadata/plugin.yaml`. Authorization and token
+All client ids live in `metadata/plugin.yaml`. Authorization and token
 endpoints and scopes come from OAuth discovery, starting at
 `https://mcp.hostaway.com/.well-known/oauth-protected-resource`.
 
 ### Why `mcp.json` and `.mcp.json`
 
 OpenAI reads `mcp.json` at the root of the ZIP, in the Agent Plugins format, with the
-transport name `streamable-http`. Claude Code reads `plugins/hostaway/.mcp.json` with its own
-transport name (`http`).
+transport name `streamable-http`. Claude Code and Codex each read the `.mcp.json` in their
+own plugin folder, with the transport name `http`.
 
 ### What is in the OpenAI manifests
 
