@@ -5,9 +5,9 @@
 This repository supports two platforms: Claude and OpenAI (ChatGPT and Codex). Their
 manifests are generated from [`metadata/plugin.yaml`](metadata/plugin.yaml):
 
-* Claude, committed: `.claude-plugin/marketplace.json`,
-  `plugins/hostaway/.claude-plugin/plugin.json` and `plugins/hostaway/.mcp.json`. The
-  script also copies `LICENSE` to `plugins/hostaway/LICENSE`.
+* Claude, committed: `.claude-plugin/marketplace.json` and
+  `plugins/hostaway/.claude-plugin/plugin.json`. The script also copies `LICENSE` to
+  `plugins/hostaway/LICENSE`.
 * Codex, committed: `.agents/plugins/marketplace.json` and
   `plugins/hostaway/.codex-plugin/plugin.json`.
 * OpenAI directory, not committed: `plugin.json` and `mcp.json`, written only into the ZIP.

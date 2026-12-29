@@ -24,5 +24,15 @@
   "icon": "./assets/hostaway-logo-2048.png",
   "supportUrl": "https://support.hostaway.com/hc/en-us/requests/new",
   "privacyPolicyUrl": "https://www.hostaway.com/privacy-policy/",
-  "termsOfServiceUrl": "https://www.hostaway.com/terms/"
+  "termsOfServiceUrl": "https://www.hostaway.com/terms/",
+  "mcpServers": {
+    "hostaway": {
+      "type": "http",
+      "url": "https://mcp.hostaway.com/mcp",
+      "oauth": {
+        "clientId": "claude-code",
+        "callbackPort": 19876
+      }
+    }
+  }
 }

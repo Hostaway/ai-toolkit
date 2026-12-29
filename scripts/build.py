@@ -88,10 +88,10 @@ def mcp_servers(m, client):
 def render(m):
     """Return {path: manifest} for every manifest committed in the repository."""
     links, claude = m.get("links") or {}, m["clients"]["claude_code"]
+    # Each app has its own OAuth client, so each manifest holds its own MCP server. A shared
+    # .mcp.json would give one app the client of the other, and Hydra refuses its callback URL.
     return {
-        f"{PLUGIN}/.mcp.json": {"mcpServers": mcp_servers(m, claude)},
-        # No mcpServers or skills keys: Claude Code finds .mcp.json and skills/ on its own,
-        # and the Claude directory rejects a manifest that names .mcp.json.
+        # No skills key: Claude Code finds skills/ on its own.
         f"{PLUGIN}/.claude-plugin/plugin.json": drop_empty({
             "name": m["name"],
             "displayName": m["display_name"],
@@ -103,6 +103,7 @@ def render(m):
             "supportUrl": links.get("support"),
             "privacyPolicyUrl": links.get("privacy_policy"),
             "termsOfServiceUrl": links.get("terms_of_service"),
+            "mcpServers": mcp_servers(m, claude),
         }),
         # The Claude directory accepts known fields only, so no $schema or displayName.
         ".claude-plugin/marketplace.json": {
@@ -119,8 +120,6 @@ def render(m):
                 "homepage": m["homepage"],
             }],
         },
-        # The server is written here, not in .mcp.json, because Codex must not sign in as
-        # claude-code: Hydra refuses its callback URL.
         f"{PLUGIN}/.codex-plugin/plugin.json": {
             "name": m["name"],
             "version": m["version"],
