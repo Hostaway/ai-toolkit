@@ -14,8 +14,8 @@
 
 > [!IMPORTANT]
 > **This project is in development and is not yet in the ChatGPT and Claude directories.**
-> For now, you can test it in [Claude Code](#claude-code) and [Codex](#codex). The install
-> links for the other AI tools will be added here when they are ready.
+> For now, you can test it in [Claude Code](#claude-code). The install links for the
+> other AI tools will be added here when they are ready.
 
 The **Hostaway MCP Server** connects MCP-compatible AI tools, such as Claude, ChatGPT
 and Codex, to your Hostaway account. Once connected, you can ask your AI
@@ -49,10 +49,9 @@ permissions, so the AI tool sees only what you can see in Hostaway.
 
 | AI tool | How to connect | Status |
 | --- | --- | --- |
-| ChatGPT | Hostaway plugin in the OpenAI plugin directory | Coming soon |
+| ChatGPT and Codex | Hostaway plugin in the OpenAI plugin directory | Coming soon |
 | Claude (web, desktop and mobile) | Hostaway plugin (tools and skills) or connector (tools only) in the Claude directory | Coming soon |
 | Claude Code | Plugin from this repository, see below | Available for testing |
-| Codex | Plugin from this repository, see below | Available for testing |
 
 ### Claude Code
 
@@ -62,16 +61,6 @@ claude plugin install hostaway@hostaway
 ```
 
 Then run `/mcp` in Claude Code and sign in with your Hostaway account.
-
-### Codex
-
-```bash
-codex plugin marketplace add Hostaway/ai-toolkit
-codex plugin add hostaway@hostaway
-codex mcp login hostaway
-```
-
-The last command opens your browser to sign in with your Hostaway account.
 
 ### OAuth clients
 

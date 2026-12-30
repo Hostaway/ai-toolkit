@@ -10,7 +10,7 @@
   scripts/build.py openai                build dist/<name>-<version>-openai.zip
   scripts/build.py claude-ai             print the Claude Connectors Directory listing
 
-The Claude and Codex manifests are committed, because both apps install the plugin from
+The Claude manifests are committed, because Claude Code installs the plugin from
 this repository. The manifests for the OpenAI directory (plugin.json and mcp.json, in the Agent
 Plugins format) exist only in the ZIP, because the directory reads nothing else.
 https://developers.openai.com/plugins/deploy/submission#manifest-fields
@@ -29,8 +29,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 METADATA = ROOT / "metadata" / "plugin.yaml"
-# The Claude Code and Codex plugin, the folder submitted to the Claude plugin directory. It
-# holds only what the two apps install, because the directory rejects scripts, build files,
+# The Claude Code plugin, the folder submitted to the Claude plugin directory. It
+# holds only what Claude Code installs, because the directory rejects scripts, build files,
 # CLAUDE.md and AGENTS.md. The skills live here, and the OpenAI ZIP takes them from here.
 PLUGIN = "plugins/hostaway"
 AGENT_PLUGINS = "https://agent-plugins.org/schemas/1.0.0"
@@ -55,7 +55,7 @@ def publisher(m):
 
 
 def openai_interface(m):
-    """Listing fields that the Codex plugin and the OpenAI ZIP share."""
+    """Listing fields for the OpenAI ZIP."""
     links, listing = m.get("links") or {}, m["clients"]["openai"]["listing"]
     return drop_empty({
         "displayName": m["display_name"],
@@ -72,7 +72,7 @@ def openai_interface(m):
 
 
 def mcp_servers(m, client):
-    """Return mcpServers, which Claude Code and Codex read in the same format."""
+    """Return mcpServers in the format that Claude Code reads."""
     return {
         m["mcp"]["server"]: {
             "type": "http",
@@ -88,8 +88,6 @@ def mcp_servers(m, client):
 def render(m):
     """Return {path: manifest} for every manifest committed in the repository."""
     links, claude = m.get("links") or {}, m["clients"]["claude_code"]
-    # Each app has its own OAuth client, so each manifest holds its own MCP server. A shared
-    # .mcp.json would give one app the client of the other, and Hydra refuses its callback URL.
     return {
         # No skills key: Claude Code finds skills/ on its own.
         f"{PLUGIN}/.claude-plugin/plugin.json": drop_empty({
@@ -118,27 +116,6 @@ def render(m):
                 "source": f"./{PLUGIN}",
                 "category": claude["marketplace"]["category"],
                 "homepage": m["homepage"],
-            }],
-        },
-        f"{PLUGIN}/.codex-plugin/plugin.json": {
-            "name": m["name"],
-            "version": m["version"],
-            "description": m["description"],
-            **publisher(m),
-            "keywords": m["keywords"],
-            "skills": "./skills/",
-            "mcpServers": mcp_servers(m, m["clients"]["codex"]),
-            "interface": openai_interface(m),
-        },
-        # Codex reads this file before .claude-plugin/marketplace.json.
-        ".agents/plugins/marketplace.json": {
-            "name": m["name"],
-            "interface": {"displayName": m["display_name"]},
-            "plugins": [{
-                "name": m["name"],
-                "source": {"source": "local", "path": f"./{PLUGIN}"},
-                "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
-                "category": m["clients"]["openai"]["listing"]["category"],
             }],
         },
     }
