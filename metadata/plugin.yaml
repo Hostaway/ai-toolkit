@@ -1,8 +1,8 @@
 # Source of truth for every plugin manifest in this repository.
 #
-# The JSON manifests (plugin.json, mcp.json, gemini-extension.json,
-# .claude-plugin/marketplace.json and the manifests in plugins/hostaway/) are
-# generated from this file. Do not edit them by hand. After a change here, run:
+# The Claude and Codex manifests (.claude-plugin/marketplace.json,
+# .agents/plugins/marketplace.json and the ones in plugins/hostaway/) and the OpenAI ZIP
+# are generated from this file. Do not edit the manifests by hand. After a change here, run:
 #
 #   scripts/build.py manifests
 #
@@ -10,7 +10,7 @@
 
 name: hostaway                # stable id: lowercase letters, digits, single hyphens
 display_name: Hostaway        # at most 30 characters (OpenAI listing limit)
-version: "0.3.0"              # keep quoted: YAML would read 1.0 as a number
+version: "0.4.0"              # keep quoted: YAML would read 1.0 as a number
 description: >-
   Connect AI agents to your Hostaway account: listings, reservations, calendar,
   finance, guest messages, reviews and tasks, with skills for common
@@ -65,7 +65,7 @@ clients:
   # claude.ai/directory/manage reads nothing from this repository:
   # `scripts/build.py claude-ai` prints these values to enter there by hand.
   claude_ai:
-    oauth_client_id: claude-ai        # client on Hydra; its secret goes in the portal only
+    oauth_client_id: claude-ai        # public client on Hydra, client id only, no secret
     listing:
       slug: hostaway                  # listing page URL; permanent once published
       one_liner: >-                   # at most 200 characters
@@ -83,7 +83,7 @@ clients:
     use_cases:
       - Find a listing and read its details, such as check-in times, amenities and custom fields.
       - Check reservations and calendar availability, nightly prices and minimum stays.
-      - Review revenue, occupancy, owner statements and expenses per listing or per reservation.
+      - Review revenue and expenses per listing or per reservation, and occupancy and owner statements per listing.
       - Summarize guest reviews and conversations, such as what guests praise and complain about most.
       - See open cleaning and maintenance tasks, with their due dates and assignees.
     prerequisites: A Hostaway account. Claude sees only what the signed-in user can see in Hostaway.
@@ -95,11 +95,14 @@ clients:
       personal_health_data: false
       sponsored_content: false
 
-  gemini:
-    token_env: HOSTAWAY_MCP_TOKEN     # sent as a bearer token; no OAuth client yet
+  # Codex, plugin installed from this repository. Its listing texts are the ones in
+  # clients.openai.listing.
+  codex:
+    oauth_client_id: codex            # pre-registered public client on Hydra
+    oauth_callback_port: 19877
 
-  # Added only to the ZIP built by `scripts/build.py openai`, under
-  # extensions["com.openai"]. Limits are the ones OpenAI checks at submission.
+  # Added to the ZIP built by `scripts/build.py openai`, under extensions["com.openai"].
+  # Limits are the ones OpenAI checks at submission.
   openai:
     oauth_client_id: chatgpt          # pre-registered public client on Hydra, PKCE
     # Logo and composer icon. Same limits as the shared icon, but the path is relative

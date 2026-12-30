@@ -1,7 +1,7 @@
 {
   "name": "hostaway",
   "displayName": "Hostaway",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Ask about your Hostaway listings, reservations, calendar, finances, guest messages, reviews and tasks, right in Claude.",
   "author": {
     "name": "Hostaway",
@@ -25,6 +25,14 @@
   "supportUrl": "https://support.hostaway.com/hc/en-us/requests/new",
   "privacyPolicyUrl": "https://www.hostaway.com/privacy-policy/",
   "termsOfServiceUrl": "https://www.hostaway.com/terms/",
-  "mcpServers": "./.mcp.json",
-  "skills": "./skills/"
+  "mcpServers": {
+    "hostaway": {
+      "type": "http",
+      "url": "https://mcp.hostaway.com/mcp",
+      "oauth": {
+        "clientId": "claude-code",
+        "callbackPort": 19876
+      }
+    }
+  }
 }
